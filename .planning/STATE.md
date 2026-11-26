@@ -1,19 +1,16 @@
 ---
 gsd_state_version: "1.0"
-status: Awaiting next milestone
-stopped_at: Completed 07-09-PLAN.md
-last_updated: "2026-11-26T18:13:14.735Z"
+milestone: v1.1
+milestone_name: Task states and shared tasks
+status: planning
+last_updated: "2026-11-26T18:16:03.878Z"
 last_activity: 2026-11-26
-last_activity_desc: Milestone v1.0 completed and archived
-state_head: ef677c7abd36eb553da9c927ff241715a8d983d6
 progress:
-  total_phases: 7
-  completed_phases: 7
-  total_plans: 62
-  completed_plans: 62
-  percent: 100
-current_phase: 07
-current_phase_name: Deploy and hardening
+  total_phases: 0
+  completed_phases: 0
+  total_plans: 0
+  completed_plans: 0
+  percent: 0
 ---
 
 # Project State
@@ -27,10 +24,11 @@ See: .planning/PROJECT.md (updated 2026-11-02)
 
 ## Current Position
 
-Phase: Milestone v1.0 complete
-Plan: —
-Status: Awaiting next milestone
-Last activity: 2026-11-26 — Milestone v1.0 completed and archived
+Phase: 8 (Test setup for the newer Hermes) - not started
+Plan: none yet
+Status: Ready to plan
+Last activity: 2026-11-26 - Milestone v1.1 started
+
 
 ## Performance Metrics
 

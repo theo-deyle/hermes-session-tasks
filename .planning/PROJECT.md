@@ -8,6 +8,15 @@ A Hermes Desktop plugin that gives each Hermes session a task board in a Desktop
 
 Items the agent lists for Theo and the agent's own steps stay visible and editable in the pane for the whole session, so Theo never scrolls up, never asks the agent to repeat itself, and sees what comes next.
 
+## Current Milestone: v1.1 Task states and shared tasks
+
+**Goal:** An item can carry a state that says why it is open, and one item can live on the boards of several sessions.
+
+**Target features:**
+- Repair of the devpc test setup for the newer Hermes
+- Configurable checkbox states, with a date for the scheduled state
+- A master list of all session items, and items shared across sessions by a copied id
+
 ## Requirements
 
 ### Validated
@@ -32,12 +41,17 @@ Items the agent lists for Theo and the agent's own steps stay visible and editab
 
 ### Active
 
-None yet. The next milestone defines them. Two ideas wait in `.planning/todos/pending/`: a master list with tasks shared across sessions, and configurable checkbox states.
+- [ ] The devpc test setup runs against the Hermes that is installed now, with no fixed path to a Hermes venv.
+- [ ] An item has a state from a configurable set, not only open and done: for example blocked, scheduled, cancelled, in progress in another session.
+- [ ] A scheduled item shows its date.
+- [ ] One master list shows the items of all sessions.
+- [ ] Theo can copy the id of an item, quote it in another session, and the item then shows on that board too, marked as shared.
+- [ ] A change to a shared item shows in every session that holds it.
 
 ### Out of Scope
 
-- A global or project board shared by all sessions - parked as a backlog idea for v2.
-- Due dates, priorities, assignees - not needed for a remember list.
+- A project board with its own items that belong to no session - the v1.1 master list is a view of session items, not a new store.
+- Priorities and assignees - not needed for a remember list. A date exists only for the scheduled state (v1.1).
 - Sync to Super Productivity or GitHub - not needed in v1.
 - Changes to the Hermes Agent source tree - everything ships as a plugin.
 - Reading, writing, wrapping or replacing the built-in `todo_list` tool - the board holds the agent's plan, and the plugin never uses `todo_list`.

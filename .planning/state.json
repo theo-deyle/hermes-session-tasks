@@ -1,48 +1,12 @@
 {
   "contract": "1.0.0",
   "flavor": "core",
-  "milestone": null,
-  "phases": [
-    {
-      "number": "1",
-      "name": "Core, storage and session identity",
-      "status": "complete"
-    },
-    {
-      "number": "2",
-      "name": "Agent tools and skill",
-      "status": "complete"
-    },
-    {
-      "number": "3",
-      "name": "REST router and client install spike",
-      "status": "complete"
-    },
-    {
-      "number": "4",
-      "name": "Pane",
-      "status": "complete"
-    },
-    {
-      "number": "5",
-      "name": "Agent sees Theo's edits",
-      "status": "complete"
-    },
-    {
-      "number": "6",
-      "name": "Cross-session boards",
-      "status": "complete"
-    },
-    {
-      "number": "7",
-      "name": "Deploy and hardening",
-      "status": "complete"
-    }
-  ],
+  "milestone": "v1.1",
+  "phases": [],
   "next": {
-    "command": "/gsd-progress",
-    "label": "Show progress",
-    "reason": "Unsure of state — showing progress"
+    "command": "/gsd-discuss-phase",
+    "label": "Discuss the first phase",
+    "reason": "Project initialized — plan your first phase"
   },
-  "updated_at": "2026-11-26T18:13:14.771Z"
+  "updated_at": "2026-11-26T18:16:03.889Z"
 }
