@@ -476,19 +476,22 @@ hermes_yaml.safe_dump(config, handle, sort_keys=False)
 | A4 | `uv lock` with the three new pins resolves on both 3.11 and 3.14 without other changes. | Pin gate | Verified by scratch `uv pip install` only, not by `uv lock`. The executor must run `uv lock` and `uv sync --locked`. |
 | A5 | No `package-legitimacy` seam run is needed because no package is new. | Package Legitimacy | Low. |
 
-## Open Questions
+## Open Questions (RESOLVED)
 
 1. **Should devpc Hermes be updated to v0.23.4 (storage interface) as part of this phase?**
    - What we know: installed is v0.23.2 with `Update available`. v0.23.4 has `persistence_assembly`. The pins are identical in both. The two-tree design needs no update.
    - What's unclear: whether Theo wants the live Hermes on the newer release now. `hermes update` restarts the gateway and drops Desktop connections.
    - Recommendation: do not update inside Phase 8. Build the two-tree helper. Ask Theo in one line before any update.
+   - RESOLVED (2026-11-26, plan-phase): Phase 8 does not update Hermes on devpc. The plans use the two-tree design, which works before and after an update. A Hermes update is outside this phase.
 
 2. **How strict is "0 skipped" on a machine with no Hermes?**
    - What we know: CI has no Hermes; devpc has it.
    - Recommendation: skip only when no `hermes` executable exists. Fail on any other resolution error.
+   - RESOLVED (2026-11-26, plan-phase): adopted. Plans 08-01 and 08-06 skip only when no `hermes` executable exists, and fail on any other resolution error.
 
 3. **Is pyright clean with starlette 1.9.0 and pydantic 2.14.1?**
-   - Not run. The executor runs `pyright --pythonversion 3.11` and `3.14` after the lock change. The `check.sh` run covers it.
+   - Not run during research. The executor runs `pyright --pythonversion 3.11` and `3.14` after the lock change. The `check.sh` run covers it.
+   - RESOLVED (2026-11-26, plan-phase): yes. A scratch copy of HEAD with starlette 1.9.0, pydantic 2.14.1 (pydantic-core 2.50.1) and ruff 0.15.22 gave `0 errors, 0 warnings, 0 informations` from pyright on Python 3.11 and on Python 3.14, with the same command that `scripts/check.sh` uses.
 
 ## Environment Availability
 

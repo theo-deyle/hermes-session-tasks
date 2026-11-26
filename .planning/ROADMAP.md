@@ -22,7 +22,22 @@
   2. `uv run pytest -q -rs -m hermes` runs with 0 skipped and 0 failed on devpc.
   3. No file under `tests/` or `scripts/` names `~/.hermes/hermes-agent/venv`.
   4. The session reader contract test passes on the storage interface path, and on the `SessionDB` path when the installed Hermes still has it.
-**Plans**: TBD
+**Plans**: 6 plans
+
+Plans:
+**Wave 1**
+- [ ] 08-01-PLAN.md - Find the installed Hermes from its launcher; one real Hermes test runs end to end (wave 1)
+
+**Wave 2** *(blocked on Wave 1 completion)*
+- [ ] 08-02-PLAN.md - Pin gate reads the installed Hermes; pins move to its versions with the same locked artifacts (wave 2)
+
+**Wave 3** *(blocked on Wave 2 completion)*
+- [ ] 08-03-PLAN.md - Session reader contract on the SessionDB tree, the storage tree and the installed tree (wave 3)
+- [ ] 08-04-PLAN.md - Dispatch, thirty-turn, session-delete, catalog and Desktop class tests on the installed Hermes (wave 3)
+- [ ] 08-05-PLAN.md - Live test tools on the installed Hermes, YAML through hermes_yaml (wave 3)
+
+**Wave 4** *(blocked on Wave 3 completion)*
+- [ ] 08-06-PLAN.md - Static path check, CI on HERMES_BIN, doc corrections, phase gate (wave 4)
 
 ### Phase 9: Item states
 **Goal**: Theo and the agent can give an item a state that says why it is open, and Theo can configure the set of states.
@@ -52,6 +67,6 @@
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 8. Test setup for the newer Hermes | 0/0 | Not started | - |
+| 8. Test setup for the newer Hermes | 0/6 | Planned | - |
 | 9. Item states | 0/0 | Not started | - |
 | 10. Master list and shared items | 0/0 | Not started | - |
