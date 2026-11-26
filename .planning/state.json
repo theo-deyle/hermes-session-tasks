@@ -2,11 +2,27 @@
   "contract": "1.0.0",
   "flavor": "core",
   "milestone": "v1.1",
-  "phases": [],
+  "phases": [
+    {
+      "number": "8",
+      "name": "Test setup for the newer Hermes",
+      "status": "in_progress"
+    },
+    {
+      "number": "9",
+      "name": "Item states",
+      "status": "pending"
+    },
+    {
+      "number": "10",
+      "name": "Master list and shared items",
+      "status": "pending"
+    }
+  ],
   "next": {
-    "command": "/gsd-discuss-phase",
-    "label": "Discuss the first phase",
-    "reason": "Project initialized — plan your first phase"
+    "command": "/gsd-progress --next",
+    "label": "Advance to the next step",
+    "reason": "Phase 1 of 3 · executing"
   },
-  "updated_at": "2026-11-26T18:16:03.889Z"
+  "updated_at": "2026-11-26T19:52:11.926Z"
 }
