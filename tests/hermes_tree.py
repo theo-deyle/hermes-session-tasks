@@ -29,6 +29,14 @@ EXCLUDED_PATHS = (
     "contributors",
     "plugin-catalog",
 )
+# Git sets these in a hook. They would point a test git call at the project repository.
+GIT_LOCATION_VARS = (
+    "GIT_DIR",
+    "GIT_WORK_TREE",
+    "GIT_INDEX_FILE",
+    "GIT_COMMON_DIR",
+    "GIT_OBJECT_DIRECTORY",
+)
 ARCHIVE_TIMEOUT_SECONDS = 120
 REV_PARSE_TIMEOUT_SECONDS = 30
 
@@ -41,8 +49,10 @@ def git_env() -> dict[str, str]:
     """Return an environment for git that never fetches, never locks and never prompts.
 
     GIT_NO_LAZY_FETCH stops a fetch of missing blobs into the installed partial clone.
+    The variables in GIT_LOCATION_VARS are dropped, so git finds its repository from the
+    -C folder or the working folder only.
     """
-    env = dict(os.environ)
+    env = {key: value for key, value in os.environ.items() if key not in GIT_LOCATION_VARS}
     env["GIT_NO_LAZY_FETCH"] = "1"
     env["GIT_OPTIONAL_LOCKS"] = "0"
     env["GIT_TERMINAL_PROMPT"] = "0"

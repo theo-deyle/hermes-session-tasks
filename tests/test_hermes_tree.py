@@ -42,6 +42,18 @@ def tagged_repo(tmp_path: Path) -> Path:
     return repo
 
 
+def test_git_env_drops_the_variables_that_point_git_at_another_repository(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    names = ["GIT_DIR", "GIT_WORK_TREE", "GIT_INDEX_FILE", "GIT_COMMON_DIR", "GIT_OBJECT_DIRECTORY"]
+    for name in names:
+        monkeypatch.setenv(name, "/project/.git")
+
+    env = git_env()
+
+    assert [name for name in names if name in env] == []
+
+
 def test_unpack_rejects_a_member_that_leaves_the_target_folder(tmp_path: Path) -> None:
     buffer = io.BytesIO()
     with tarfile.open(fileobj=buffer, mode="w") as archive:
