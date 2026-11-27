@@ -1,6 +1,8 @@
 """Live measurement tool for the note of Theo's board changes (standard library only).
 
 Run it with `.venv-py3.14/bin/python -I`. The system python3 links SQLite 3.40.1.
+The `arms` subcommand runs theo_edit.py in the installed Hermes Python through
+scripts/hermes_runtime.py python_command.
 
 Subcommands:
   result FILE      Print the session id, the exit code and the input tokens of the last
@@ -45,8 +47,6 @@ HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[2]
 THEO_EDIT = HERE / "theo_edit.py"
 OK_QUERY = HERE / "ok.txt"
-AGENT_REPO = Path(os.environ.get("HERMES_AGENT_REPO") or Path.home() / ".hermes" / "hermes-agent")
-GATEWAY_PYTHON = AGENT_REPO.expanduser() / "venv" / "bin" / "python"
 DEFAULT_HOME = Path.home() / ".hermes"
 DATA_RELATIVE = Path("plugin-data") / "hermes-session-tasks" / "data.db"
 
@@ -70,6 +70,9 @@ CHECKS = (
 STOP_WAIT = 30.0
 LOOPBACK = ("127.0.0.1", "::1")
 PID_FIELD = re.compile(r"pid=(\d+)")
+
+sys.path.insert(0, str(REPO / "scripts"))
+import hermes_runtime  # noqa: E402  # pyright: ignore[reportMissingImports]
 
 Ops = list[dict[str, object]]
 
@@ -470,16 +473,13 @@ def _run(
 
 def write_edit(home: Path, session_id: str, ops: Ops) -> None:
     """Write Theo's scripted edit to the one session. Anything but exit 0 is a broken run."""
+    runtime = hermes_runtime.installed()
+    if runtime is None:
+        raise BrokenRun("no hermes launcher: PATH has no hermes and HERMES_BIN names none")
     code = _run(
-        [
-            str(GATEWAY_PYTHON),
-            "-I",
-            str(THEO_EDIT),
-            "--session",
-            session_id,
-            "--ops",
-            json.dumps(ops),
-        ],
+        hermes_runtime.python_command(
+            runtime, str(THEO_EDIT), "--session", session_id, "--ops", json.dumps(ops)
+        ),
         home,
     )
     if code != 0:

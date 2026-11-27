@@ -1,6 +1,6 @@
 """The live test tools of phase 5: the scripted Theo edit, the run readers and the home builder.
 
-`theo_edit.py` runs under the gateway venv Python against a temporary HERMES_HOME (marker
+`theo_edit.py` runs under the installed Hermes Python against a temporary HERMES_HOME (marker
 hermes). The other tests load the live scripts by file path and never start a gateway.
 """
 
@@ -20,13 +20,11 @@ from typing import Any
 
 import hermes_runtime
 import pytest
-from conftest import HERMES_AGENT_REPO
-from hermes_runtime import Runtime
+from hermes_runtime import Runtime, python_command, snippet_env
 from session_tasks import paths
 from session_tasks.model import AddItem
 from session_tasks.store import BoardStore
 
-GATEWAY_PYTHON = HERMES_AGENT_REPO / "venv" / "bin" / "python"
 LIVE_DIR = Path(__file__).resolve().parent / "live" / "delta"
 THEO_EDIT = LIVE_DIR / "theo_edit.py"
 DELTA_LIVE = LIVE_DIR / "delta_live.py"
@@ -45,17 +43,14 @@ def load_live(name: str, path: Path) -> ModuleType:
 
 
 def run_gateway_python(
-    script: Path, args: list[str], hermes_home: Path
+    script: Path, args: list[str], hermes_home: Path, runtime: Runtime
 ) -> subprocess.CompletedProcess[str]:
-    if not GATEWAY_PYTHON.exists():
-        pytest.skip(f"gateway venv python not found at {GATEWAY_PYTHON}")
-    env = {**os.environ, "HERMES_HOME": str(hermes_home)}
     return subprocess.run(
-        [str(GATEWAY_PYTHON), "-I", str(script), *args],
+        python_command(runtime, str(script), *args),
         capture_output=True,
         text=True,
         timeout=120,
-        env=env,
+        env=snippet_env(hermes_home),
         check=False,
     )
 
@@ -64,13 +59,15 @@ def data_file(hermes_home: Path) -> Path:
     return hermes_home / "plugin-data" / "hermes-session-tasks" / "data.db"
 
 
-def edit(hermes_home: Path, ops: str) -> subprocess.CompletedProcess[str]:
-    return run_gateway_python(THEO_EDIT, ["--session", SESSION, "--ops", ops], hermes_home)
+def edit(hermes_home: Path, ops: str, runtime: Runtime) -> subprocess.CompletedProcess[str]:
+    return run_gateway_python(THEO_EDIT, ["--session", SESSION, "--ops", ops], hermes_home, runtime)
 
 
 @pytest.mark.hermes
-def test_theo_edit_writes_as_theo_in_a_temporary_home(hermes_home: Path) -> None:
-    first = edit(hermes_home, '[{"op": "add", "text": "Call John"}]')
+def test_theo_edit_writes_as_theo_in_a_temporary_home(
+    hermes_home: Path, installed_hermes: Runtime
+) -> None:
+    first = edit(hermes_home, '[{"op": "add", "text": "Call John"}]', installed_hermes)
 
     assert first.returncode == 0, first.stderr
     reply = json.loads(first.stdout.strip().splitlines()[-1])
@@ -85,21 +82,23 @@ def test_theo_edit_writes_as_theo_in_a_temporary_home(hermes_home: Path) -> None
     assert item == ("Call John", "user")
     assert journal == [("user",)]
 
-    second = edit(hermes_home, '[{"op": "set_checked", "item_id": 1, "checked": true}]')
+    second = edit(
+        hermes_home, '[{"op": "set_checked", "item_id": 1, "checked": true}]', installed_hermes
+    )
 
     assert second.returncode == 0, second.stderr
     assert json.loads(second.stdout.strip().splitlines()[-1])["rev"] == 2
 
 
 @pytest.mark.hermes
-def test_theo_edit_leaves_other_boards_alone(hermes_home: Path) -> None:
+def test_theo_edit_leaves_other_boards_alone(hermes_home: Path, installed_hermes: Runtime) -> None:
     file = data_file(hermes_home)
     file.parent.mkdir(parents=True)
     BoardStore(lambda: paths.connect_path(file)).apply(
         "other", [AddItem("Keep me")], actor="agent", base_rev=0
     )
 
-    done = edit(hermes_home, '[{"op": "add", "text": "Call John"}]')
+    done = edit(hermes_home, '[{"op": "add", "text": "Call John"}]', installed_hermes)
 
     assert done.returncode == 0, done.stderr
     conn = paths.connect_path(file)
@@ -111,8 +110,8 @@ def test_theo_edit_leaves_other_boards_alone(hermes_home: Path) -> None:
 
 
 @pytest.mark.hermes
-def test_theo_edit_rejects_bad_ops_json(hermes_home: Path) -> None:
-    done = edit(hermes_home, "not json")
+def test_theo_edit_rejects_bad_ops_json(hermes_home: Path, installed_hermes: Runtime) -> None:
+    done = edit(hermes_home, "not json", installed_hermes)
 
     assert done.returncode == 2
     assert not data_file(hermes_home).exists()
@@ -414,7 +413,12 @@ def write_source(root: Path, **changes: Any) -> Path:
 
 
 def run_make_home(
-    root: Path, hermes_home: Path, *extra: str, out: Path | None = None, source: Path | None = None
+    root: Path,
+    hermes_home: Path,
+    runtime: Runtime,
+    *extra: str,
+    out: Path | None = None,
+    source: Path | None = None,
 ) -> subprocess.CompletedProcess[str]:
     home = source or write_source(root)
     repo_plugin = root / "repo-plugin"
@@ -430,16 +434,24 @@ def run_make_home(
         str(repo_plugin),
         *extra,
     ]
-    return run_gateway_python(MAKE_HOME, args, hermes_home)
+    return run_gateway_python(MAKE_HOME, args, hermes_home, runtime)
 
 
-PARSE_YAML = "import json, sys, yaml; print(json.dumps(yaml.safe_load(open(sys.argv[1]))))"
+PARSE_YAML = """
+import json
+import sys
+
+import hermes_yaml
+
+with open(sys.argv[1], encoding="utf-8") as handle:
+    print(json.dumps(hermes_yaml.safe_load(handle)))
+"""
 
 
-def written_config(out: Path) -> dict[str, Any]:
-    """Parse the written config.yaml with the gateway Python, which has PyYAML."""
+def written_config(out: Path, runtime: Runtime) -> dict[str, Any]:
+    """Parse the written config.yaml with hermes_yaml in the installed Hermes Python."""
     done = subprocess.run(
-        [str(GATEWAY_PYTHON), "-I", "-c", PARSE_YAML, str(out / "config.yaml")],
+        python_command(runtime, "-c", PARSE_YAML, str(out / "config.yaml")),
         capture_output=True,
         text=True,
         timeout=60,
@@ -449,11 +461,13 @@ def written_config(out: Path) -> dict[str, Any]:
 
 
 @pytest.mark.hermes
-def test_make_home_keeps_only_the_allowlist(tmp_path: Path, hermes_home: Path) -> None:
-    done = run_make_home(tmp_path, hermes_home)
+def test_make_home_keeps_only_the_allowlist(
+    tmp_path: Path, hermes_home: Path, installed_hermes: Runtime
+) -> None:
+    done = run_make_home(tmp_path, hermes_home, installed_hermes)
 
     assert done.returncode == 0, done.stderr
-    config = written_config(tmp_path / "out")
+    config = written_config(tmp_path / "out", installed_hermes)
     for dropped in ("mcp_servers", "secrets", "gateway", "kanban", "telemetry"):
         assert dropped not in config
     assert "fallback_providers" not in config
@@ -466,15 +480,17 @@ def test_make_home_keeps_only_the_allowlist(tmp_path: Path, hermes_home: Path) -
 
 @pytest.mark.hermes
 def test_make_home_enables_only_the_provider_or_also_the_board_plugin(
-    tmp_path: Path, hermes_home: Path
+    tmp_path: Path, hermes_home: Path, installed_hermes: Runtime
 ) -> None:
-    bare = run_make_home(tmp_path, hermes_home, out=tmp_path / "bare")
-    plugin = run_make_home(tmp_path, hermes_home, "--with-plugin", out=tmp_path / "plugin")
+    bare = run_make_home(tmp_path, hermes_home, installed_hermes, out=tmp_path / "bare")
+    plugin = run_make_home(
+        tmp_path, hermes_home, installed_hermes, "--with-plugin", out=tmp_path / "plugin"
+    )
 
     assert bare.returncode == 0, bare.stderr
     assert plugin.returncode == 0, plugin.stderr
-    assert written_config(tmp_path / "bare")["plugins"]["enabled"] == ["prov"]
-    assert written_config(tmp_path / "plugin")["plugins"]["enabled"] == [
+    assert written_config(tmp_path / "bare", installed_hermes)["plugins"]["enabled"] == ["prov"]
+    assert written_config(tmp_path / "plugin", installed_hermes)["plugins"]["enabled"] == [
         "prov",
         "hermes-session-tasks",
     ]
@@ -486,13 +502,15 @@ def test_make_home_enables_only_the_provider_or_also_the_board_plugin(
 
 
 @pytest.mark.hermes
-def test_make_home_holds_no_secret_file(tmp_path: Path, hermes_home: Path) -> None:
-    done = run_make_home(tmp_path, hermes_home, "--with-plugin")
+def test_make_home_holds_no_secret_file(
+    tmp_path: Path, hermes_home: Path, installed_hermes: Runtime
+) -> None:
+    done = run_make_home(tmp_path, hermes_home, installed_hermes, "--with-plugin")
 
     assert done.returncode == 0, done.stderr
     for name in (".env", "auth.json", "mcp-tokens"):
         assert not (tmp_path / "out" / name).exists()
-    helped = run_gateway_python(MAKE_HOME, ["--help"], hermes_home).stdout
+    helped = run_gateway_python(MAKE_HOME, ["--help"], hermes_home, installed_hermes).stdout
     options = {word.rstrip(",") for word in helped.split() if word.startswith("-")}
     assert options == {
         "-h",
@@ -523,21 +541,25 @@ def test_make_home_turns_every_listener_off() -> None:
 
 
 @pytest.mark.hermes
-def test_make_home_refuses_a_kept_port(tmp_path: Path, hermes_home: Path) -> None:
+def test_make_home_refuses_a_kept_port(
+    tmp_path: Path, hermes_home: Path, installed_hermes: Runtime
+) -> None:
     refused = run_make_home(
-        tmp_path, hermes_home, source=write_source(tmp_path, web={"port": 8644})
+        tmp_path, hermes_home, installed_hermes, source=write_source(tmp_path, web={"port": 8644})
     )
 
     assert refused.returncode == 2
     assert not (tmp_path / "out").exists()
     allowed = write_source(tmp_path / "ok", web={"port": 0}, streaming={"transport": "auto"})
-    passed = run_make_home(tmp_path / "ok", hermes_home, source=allowed)
+    passed = run_make_home(tmp_path / "ok", hermes_home, installed_hermes, source=allowed)
     assert passed.returncode == 0, passed.stderr
 
 
 @pytest.mark.hermes
-def test_make_home_prints_no_config_value(tmp_path: Path, hermes_home: Path) -> None:
-    done = run_make_home(tmp_path, hermes_home, "--with-plugin")
+def test_make_home_prints_no_config_value(
+    tmp_path: Path, hermes_home: Path, installed_hermes: Runtime
+) -> None:
+    done = run_make_home(tmp_path, hermes_home, installed_hermes, "--with-plugin")
 
     assert done.returncode == 0, done.stderr
     for marker in SOURCE_MARKERS:
@@ -548,25 +570,27 @@ def test_make_home_prints_no_config_value(tmp_path: Path, hermes_home: Path) -> 
 
 @pytest.mark.hermes
 def test_make_home_refuses_the_real_home_and_a_secret_looking_kept_key(
-    tmp_path: Path, hermes_home: Path
+    tmp_path: Path, hermes_home: Path, installed_hermes: Runtime
 ) -> None:
     source = write_source(tmp_path)
     inside = source / "test-home"
 
-    refused_home = run_make_home(tmp_path, hermes_home, out=inside, source=source)
+    refused_home = run_make_home(tmp_path, hermes_home, installed_hermes, out=inside, source=source)
 
     assert refused_home.returncode == 2
     assert not inside.exists()
     leaky = write_source(tmp_path / "leaky", agent={"api_key": "abc"})
-    refused_key = run_make_home(tmp_path / "leaky", hermes_home, source=leaky)
+    refused_key = run_make_home(tmp_path / "leaky", hermes_home, installed_hermes, source=leaky)
     assert refused_key.returncode == 2
     assert not (tmp_path / "leaky" / "out").exists()
     assert "abc" not in refused_key.stdout + refused_key.stderr
 
 
 @pytest.mark.hermes
-def test_make_home_sets_private_modes(tmp_path: Path, hermes_home: Path) -> None:
-    done = run_make_home(tmp_path, hermes_home)
+def test_make_home_sets_private_modes(
+    tmp_path: Path, hermes_home: Path, installed_hermes: Runtime
+) -> None:
+    done = run_make_home(tmp_path, hermes_home, installed_hermes)
 
     assert done.returncode == 0, done.stderr
     assert (tmp_path / "out").stat().st_mode & 0o777 == 0o700
