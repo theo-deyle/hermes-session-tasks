@@ -25,6 +25,49 @@ from hermes_runtime import (
 )
 
 PACKAGES = {"fastapi": "0.133.1", "starlette": "1.9.0"}
+
+# The Hermes dependency store under the real home.
+STORE = Path("installs")
+# venv and workspace hold the package trees. A new generation shows as a new folder one level up.
+# .leases holds the launcher lease lock files (hermes_cli/runtime_state.py, lease_directory).
+STORE_SKIPPED = frozenset({"venv", "workspace", ".leases"})
+DIRECTORY_STAMP = (0, 0)
+StoreSnapshot = dict[str, tuple[int, int]]
+
+
+def store_snapshot(root: Path) -> StoreSnapshot | None:
+    """Map each path of root/installs to a stamp, relative to root. None when it is missing.
+
+    A folder stamp is fixed. A file stamp is (size, mtime_ns). No file is opened.
+    """
+    store = root / STORE
+    if not store.is_dir():
+        return None
+    entries: StoreSnapshot = {}
+    for current, directories, files in os.walk(store):
+        directories[:] = [name for name in directories if name not in STORE_SKIPPED]
+        for name in directories:
+            path = Path(current) / name
+            entries[path.relative_to(root).as_posix()] = DIRECTORY_STAMP
+        for name in files:
+            path = Path(current) / name
+            stat = path.stat()
+            entries[path.relative_to(root).as_posix()] = (stat.st_size, stat.st_mtime_ns)
+    return entries
+
+
+def store_changes(before: StoreSnapshot, after: StoreSnapshot) -> list[str]:
+    """One item per differing path, sorted by path: "new: ...", "changed: ..." or "removed: ..."."""
+    changes: list[tuple[str, str]] = []
+    for path, stamp in after.items():
+        if path not in before:
+            changes.append((path, "new"))
+        elif before[path] != stamp:
+            changes.append((path, "changed"))
+    changes.extend((path, "removed") for path in before if path not in after)
+    return [f"{label}: {path}" for path, label in sorted(changes)]
+
+
 SCRIPT = "import json, sys\nprint(json.dumps({'argv': sys.argv, 'path': sys.path[:2]}))\n"
 
 
