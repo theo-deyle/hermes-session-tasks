@@ -9,7 +9,7 @@ findings:
     title: "The launcher run uses the real Hermes home, and the docstring says it does not"
   - id: WR-02
     severity: warning
-    disposition: open
+    disposition: deferred
     title: "A missing or mistyped launcher skips every Hermes test and the pin check with a green result"
   - id: WR-03
     severity: warning
@@ -47,9 +47,9 @@ findings:
     severity: info
     disposition: open
     title: "Only one snippet test proves that the real Hermes home stays untouched"
-open: 8
+open: 7
 total: 11
-recorded: 2026-11-27T04:39:48.065Z
+recorded: 2026-11-27T04:39:58.246Z
 ---
 
 # Phase 08: Code Review Disposition
@@ -57,7 +57,7 @@ recorded: 2026-11-27T04:39:48.065Z
 | Finding | Severity | Disposition | Source |
 |---------|----------|-------------|--------|
 | WR-01 | warning | fixed | 08-REVIEW-FIX.md |
-| WR-02 | warning | open | - |
+| WR-02 | warning | deferred | By design in phase 8: with no Hermes launcher the Hermes checks skip, so CI and a machine with no Hermes stay green. On devpc the phase check requires 0 skipped. |
 | WR-03 | warning | fixed | 08-REVIEW-FIX.md |
 | WR-04 | warning | fixed | 08-REVIEW-FIX.md |
 | IN-01 | info | open | - |
