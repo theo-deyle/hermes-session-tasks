@@ -13,11 +13,11 @@ findings:
     title: "A missing or mistyped launcher skips every Hermes test and the pin check with a green result"
   - id: WR-03
     severity: warning
-    disposition: open
+    disposition: fixed
     title: "`git_env` keeps `GIT_DIR`, `GIT_WORK_TREE` and `GIT_INDEX_FILE`, so a test can write to the project repo"
   - id: WR-04
     severity: warning
-    disposition: open
+    disposition: fixed
     title: "The `fastapi-*.dist-info` glob also matches `fastapi-cli` and `fastapi-cloud-cli`"
   - id: IN-01
     severity: info
@@ -47,9 +47,9 @@ findings:
     severity: info
     disposition: open
     title: "Only one snippet test proves that the real Hermes home stays untouched"
-open: 10
+open: 8
 total: 11
-recorded: 2026-11-27T04:39:35.742Z
+recorded: 2026-11-27T04:39:48.065Z
 ---
 
 # Phase 08: Code Review Disposition
@@ -58,8 +58,8 @@ recorded: 2026-11-27T04:39:35.742Z
 |---------|----------|-------------|--------|
 | WR-01 | warning | fixed | 08-REVIEW-FIX.md |
 | WR-02 | warning | open | - |
-| WR-03 | warning | open | - |
-| WR-04 | warning | open | - |
+| WR-03 | warning | fixed | 08-REVIEW-FIX.md |
+| WR-04 | warning | fixed | 08-REVIEW-FIX.md |
 | IN-01 | info | open | - |
 | IN-02 | info | open | - |
 | IN-03 | info | open | - |
