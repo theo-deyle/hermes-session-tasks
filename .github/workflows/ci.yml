@@ -12,8 +12,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 25
     env:
-      # A missing path makes the hermes-marked tests skip on the runner.
-      HERMES_AGENT_REPO: /nonexistent/hermes-agent
+      # No hermes launcher on the runner: the hermes-marked tests and the Hermes pin checks skip.
+      HERMES_BIN: /nonexistent/hermes
 
     steps:
       - name: Check out repository

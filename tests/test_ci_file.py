@@ -63,7 +63,7 @@ def test_the_actions_are_exactly_the_three_pinned_ones() -> None:
 def test_the_runner_skips_the_hermes_tests_and_has_a_time_limit() -> None:
     stripped = [line.strip() for line in lines()]
 
-    assert "HERMES_AGENT_REPO: /nonexistent/hermes-agent" in stripped
+    assert "HERMES_BIN: /nonexistent/hermes" in stripped
     assert any(line.startswith("timeout-minutes:") for line in stripped)
 
 

@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import functools
-import os
 import socket
 from collections.abc import Callable, Iterator
 from datetime import UTC, datetime, timedelta
@@ -22,9 +21,6 @@ from session_tasks.store import BoardStore
 
 pytest_plugins = ["home_guard"]
 
-HERMES_AGENT_REPO = Path(
-    os.environ.get("HERMES_AGENT_REPO", str(Path.home() / ".hermes" / "hermes-agent"))
-).expanduser()
 NO_LAUNCHER_REASON = "no hermes launcher: PATH has no hermes and HERMES_BIN names none"
 CLOCK_START = datetime(2026, 10, 30, 12, 0, 0, tzinfo=UTC)
 INTERNET_FAMILIES = (socket.AF_INET, socket.AF_INET6)
