@@ -6,8 +6,9 @@ usage:
   cross_live.py calls FILE
   cross_live.py stop --home DIR
 
-`seed` runs under the gateway venv Python, because it imports the Hermes session store and the
-plugin. It creates the session row, sets its title and applies the ops through the same
+`seed` runs under the installed Hermes Python through scripts/hermes_runtime.py python_command,
+because it imports the Hermes session store and the plugin. `--checkout DIR` puts DIR in front
+of the Hermes modules. It creates the session row, sets its title and applies the ops through the same
 `BoardApi.edit` the pane route uses, with a no-op publisher. seed never writes the real Hermes
 home: it refuses an unset HERMES_HOME and the real `~/.hermes` before any Hermes import.
 `board` uses the standard library only and opens the data file read only.
@@ -38,7 +39,6 @@ PLUGIN_DIR = Path(__file__).resolve().parents[3] / "plugin"
 LIVE_DIR = Path(__file__).resolve().parents[1]
 ANALYZE = LIVE_DIR / "own_job" / "analyze.py"
 DELTA_LIVE = LIVE_DIR / "delta" / "delta_live.py"
-DEFAULT_CHECKOUT = Path.home() / ".hermes" / "hermes-agent"
 SOURCE = "cli"
 APPLIED = 0
 NOT_APPLIED = 1
@@ -67,11 +67,8 @@ def _fail(message: str) -> int:
     return USAGE_ERROR
 
 
-def _checkout(argument: str | None) -> Path:
-    if argument:
-        return Path(argument).expanduser()
-    configured = os.environ.get("HERMES_AGENT_REPO")
-    return Path(configured).expanduser() if configured else DEFAULT_CHECKOUT
+def _checkout(argument: str | None) -> Path | None:
+    return Path(argument).expanduser() if argument else None
 
 
 def _parse_ops(text: str) -> list[object] | None:
@@ -89,7 +86,9 @@ def cmd_seed(args: argparse.Namespace) -> int:
     ops = _parse_ops(args.ops)
     if ops is None:
         return _fail("--ops must be a JSON list")
-    sys.path.insert(0, str(_checkout(args.checkout)))
+    checkout = _checkout(args.checkout)
+    if checkout is not None:
+        sys.path.insert(0, str(checkout))
     sys.path.insert(0, str(PLUGIN_DIR))
     from hermes_state import SessionDB  # pyright: ignore[reportMissingImports]
     from session_tasks import board_api  # pyright: ignore[reportMissingImports]

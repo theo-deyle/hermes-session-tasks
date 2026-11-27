@@ -13,12 +13,11 @@ from pathlib import Path
 from types import ModuleType
 
 import pytest
-from conftest import HERMES_AGENT_REPO
+from hermes_runtime import Runtime, python_command, snippet_env
 from session_tasks import paths
 from session_tasks.model import AddItem
 from session_tasks.store import BoardStore
 
-GATEWAY_PYTHON = HERMES_AGENT_REPO / "venv" / "bin" / "python"
 LIVE_DIR = Path(__file__).resolve().parent / "live" / "cross"
 CROSS_LIVE = LIVE_DIR / "cross_live.py"
 SOURCE = "cross-src-1"
@@ -45,16 +44,15 @@ def data_file(hermes_home: Path) -> Path:
     return hermes_home / "plugin-data" / "hermes-session-tasks" / "data.db"
 
 
-def run_gateway_python(args: list[str], hermes_home: Path) -> subprocess.CompletedProcess[str]:
-    if not GATEWAY_PYTHON.exists():
-        pytest.skip(f"gateway venv python not found at {GATEWAY_PYTHON}")
-    env = {**os.environ, "HERMES_HOME": str(hermes_home)}
+def run_gateway_python(
+    args: list[str], hermes_home: Path, runtime: Runtime
+) -> subprocess.CompletedProcess[str]:
     return subprocess.run(
-        [str(GATEWAY_PYTHON), "-I", str(CROSS_LIVE), *args],
+        python_command(runtime, str(CROSS_LIVE), *args),
         capture_output=True,
         text=True,
         timeout=180,
-        env=env,
+        env=snippet_env(hermes_home),
         check=False,
     )
 
@@ -64,9 +62,9 @@ def last_json(text: str) -> dict[str, object]:
 
 
 @pytest.mark.hermes
-def test_seed_then_board_in_a_temporary_home(hermes_home: Path) -> None:
+def test_seed_then_board_in_a_temporary_home(hermes_home: Path, installed_hermes: Runtime) -> None:
     seeded = run_gateway_python(
-        ["seed", "--session", SOURCE, "--title", TITLE, "--ops", OPS], hermes_home
+        ["seed", "--session", SOURCE, "--title", TITLE, "--ops", OPS], hermes_home, installed_hermes
     )
 
     assert seeded.returncode == 0, seeded.stderr
