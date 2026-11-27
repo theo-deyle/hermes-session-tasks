@@ -1,19 +1,19 @@
 ---
 gsd_state_version: "1.0"
 milestone: v1.1
-current_phase: 8
+current_phase: 08
 current_phase_name: Test setup for the newer Hermes
 status: executing
-stopped_at: Milestone v1.0 complete
-last_updated: "2026-11-26T19:52:11.895Z"
+stopped_at: Completed 08-01-PLAN.md
+last_updated: "2026-11-27T03:07:37.399Z"
 last_activity: 2026-11-26
-last_activity_desc: Milestone v1.1 started
-state_head: b2d71993dfcd43875c4930a26dac68ffbe5a8d91
+last_activity_desc: Phase 08 execution started
+state_head: 979fccfcabef08194a0b2f73fc4e1dcd1e288e6d
 progress:
   total_phases: 3
   completed_phases: 0
   total_plans: 6
-  completed_plans: 0
+  completed_plans: 1
 milestone_name: Task states and shared tasks
 ---
 
@@ -24,14 +24,14 @@ milestone_name: Task states and shared tasks
 See: .planning/PROJECT.md (updated 2026-11-02)
 
 **Core value:** Items the agent lists for Theo stay visible and editable in the pane for the whole session, so Theo never scrolls up or asks the agent to repeat itself.
-**Current focus:** Phase 07 — Deploy and hardening
+**Current focus:** Phase 08 — Test setup for the newer Hermes
 
 ## Current Position
 
-Phase: 8 (Test setup for the newer Hermes) — READY TO EXECUTE
-Plan: none yet
+Phase: 08 (Test setup for the newer Hermes) — EXECUTING
+Plan: 2 of 6
 Status: Ready to execute
-Last activity: 2026-11-26 - Milestone v1.1 started
+Last activity: 2026-11-26 — Phase 08 execution started
 
 
 ## Performance Metrics
@@ -110,6 +110,7 @@ Last activity: 2026-11-26 - Milestone v1.1 started
 | Phase 07 P04 | 30 min | 2 tasks | 4 files |
 | Phase 07 P05 | 40 min | 3 tasks | 12 files |
 | Phase 07 P07 | n/a | 3 tasks | 1 files |
+| Phase 08 P01 | 7 min | 3 tasks | 6 files |
 
 ## Accumulated Context
 
@@ -200,6 +201,8 @@ Recent decisions affecting current work:
 - [Phase 07]: 07-03: scan counts whole words only; credential hits sum matching diff lines over ten classes; check.sh pytest bound raised to 900 s
 - [Phase 07]: 07-04: SESSION_ID_MAX has one literal home in copy_args.py; plugin_api.py reads it through core_module at import, and a layout test fails on a second literal
 - [Phase 07]: 07-05: back() sets the focus flag only when a board is under view, so a picked-focused-board call to back() never leaves a stale flag that steals focus later.
+- [Phase 08]: A hermes test skips only when no hermes launcher exists. A failed lookup with a launcher present gives a test error.
+- [Phase 08]: The resolver runs the launcher with no HERMES_HOME and HERMES_DISABLE_LAZY_INSTALLS=1. A test compares the real dependency store around one run.
 
 ### Pending Todos
 
@@ -231,8 +234,8 @@ Items acknowledged and deferred at milestone close, most recent first:
 
 ## Session Continuity
 
-Last session: 2026-11-26
-Stopped at: Milestone v1.0 complete
+Last session: 2026-11-27T03:07:37.326Z
+Stopped at: Completed 08-01-PLAN.md
 Resume file: None
 
 ## Operator Next Steps

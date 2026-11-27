@@ -22,11 +22,11 @@
   2. `uv run pytest -q -rs -m hermes` runs with 0 skipped and 0 failed on devpc.
   3. No file under `tests/` or `scripts/` names `~/.hermes/hermes-agent/venv`.
   4. The session reader contract test passes on the storage interface path, and on the `SessionDB` path when the installed Hermes still has it.
-**Plans**: 6 plans
+**Plans**: 1/6 plans executed
 
 Plans:
 **Wave 1**
-- [ ] 08-01-PLAN.md - Find the installed Hermes from its launcher; one real Hermes test runs end to end (wave 1)
+- [x] 08-01-PLAN.md - Find the installed Hermes from its launcher; one real Hermes test runs end to end (wave 1)
 
 **Wave 2** *(blocked on Wave 1 completion)*
 - [ ] 08-02-PLAN.md - Pin gate reads the installed Hermes; pins move to its versions with the same locked artifacts (wave 2)
@@ -67,6 +67,6 @@ Plans:
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 8. Test setup for the newer Hermes | 0/6 | Planned | - |
+| 8. Test setup for the newer Hermes | 1/6 | In Progress | - |
 | 9. Item states | 0/0 | Not started | - |
 | 10. Master list and shared items | 0/0 | Not started | - |
