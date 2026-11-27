@@ -18,8 +18,10 @@ from pathlib import Path
 from types import ModuleType
 from typing import Any
 
+import hermes_runtime
 import pytest
 from conftest import HERMES_AGENT_REPO
+from hermes_runtime import Runtime
 from session_tasks import paths
 from session_tasks.model import AddItem
 from session_tasks.store import BoardStore
@@ -114,6 +116,43 @@ def test_theo_edit_rejects_bad_ops_json(hermes_home: Path) -> None:
 
     assert done.returncode == 2
     assert not data_file(hermes_home).exists()
+
+
+FAKE_RUNTIME = Runtime(python=Path("/py"), checkout=Path("/co"), site_packages=Path("/sp"))
+
+
+def test_write_edit_runs_theo_edit_in_the_installed_hermes_python(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    live = load_live("delta_live", DELTA_LIVE)
+    seen: list[list[str]] = []
+    monkeypatch.setattr(hermes_runtime, "installed", lambda: FAKE_RUNTIME)
+    monkeypatch.setattr(live, "_run", lambda command, home, *rest: seen.append(list(command)) or 0)
+
+    live.write_edit(tmp_path, "s1", [{"op": "add", "text": "x"}])
+
+    assert len(seen) == 1
+    assert seen[0][:3] == ["/py", "-I", "-c"]
+    assert str(THEO_EDIT) in seen[0]
+    assert "--session" in seen[0]
+    assert "s1" in seen[0]
+
+
+def test_write_edit_names_the_missing_launcher(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    live = load_live("delta_live", DELTA_LIVE)
+    monkeypatch.setattr(hermes_runtime, "installed", lambda: None)
+
+    with pytest.raises(live.BrokenRun, match="hermes launcher"):
+        live.write_edit(tmp_path, "s1", [])
+
+
+def test_theo_edit_checkout_is_optional() -> None:
+    theo_edit = load_live("theo_edit", THEO_EDIT)
+
+    assert theo_edit._checkout(None) is None  # pyright: ignore[reportPrivateUsage]
+    assert theo_edit._checkout("/x") == Path("/x")  # pyright: ignore[reportPrivateUsage]
 
 
 # ---- pure helpers of delta_live.py ----
