@@ -5,8 +5,35 @@ Unmarked tests use a fake launcher and run in CI. Tests marked hermes use the in
 
 from __future__ import annotations
 
+import json
+import os
+import subprocess
+import sys
+from pathlib import Path
+
 import pytest
-from hermes_runtime import installed
+from fake_hermes import FakeHermes, make_fake_hermes, sys_path_text
+from hermes_runtime import (
+    HermesRuntimeError,
+    Runtime,
+    find_launcher,
+    installed,
+    package_versions,
+    python_command,
+    resolve,
+)
+
+PACKAGES = {"fastapi": "0.133.1", "starlette": "1.9.0"}
+SCRIPT = "import json, sys\nprint(json.dumps({'argv': sys.argv, 'path': sys.path[:2]}))\n"
+
+
+def path_env() -> dict[str, str]:
+    """An explicit env with the real PATH, so the fake shell scripts find `cat`."""
+    return {"PATH": os.environ["PATH"]}
+
+
+def fake(root: Path, **kwargs: str) -> FakeHermes:
+    return make_fake_hermes(root, packages=PACKAGES, **kwargs)
 
 
 @pytest.mark.hermes
@@ -18,3 +45,188 @@ def test_installed_hermes_gives_the_python_the_checkout_and_the_packages() -> No
     assert runtime.python.is_file()
     assert (runtime.checkout / "hermes_constants.py").is_file()
     assert list(runtime.site_packages.glob("fastapi-*.dist-info"))
+
+
+def test_find_launcher_gives_none_when_path_has_no_hermes_and_hermes_bin_is_unset(
+    tmp_path: Path,
+) -> None:
+    assert find_launcher({"PATH": str(tmp_path)}) is None
+
+
+def test_find_launcher_gives_none_when_hermes_bin_names_a_missing_file(tmp_path: Path) -> None:
+    assert find_launcher({"PATH": str(tmp_path), "HERMES_BIN": str(tmp_path / "nope")}) is None
+
+
+def test_find_launcher_treats_a_blank_hermes_bin_as_unset(tmp_path: Path) -> None:
+    assert find_launcher({"PATH": str(tmp_path), "HERMES_BIN": "   "}) is None
+
+
+def test_find_launcher_gives_the_file_that_hermes_bin_names(tmp_path: Path) -> None:
+    fake_hermes = fake(tmp_path)
+
+    found = find_launcher({"PATH": "", "HERMES_BIN": str(fake_hermes.launcher)})
+
+    assert found == fake_hermes.launcher
+
+
+def test_find_launcher_looks_up_a_bare_hermes_bin_name_on_path(tmp_path: Path) -> None:
+    fake_hermes = fake(tmp_path)
+
+    found = find_launcher({"PATH": str(tmp_path), "HERMES_BIN": "hermes"})
+
+    assert found == fake_hermes.launcher
+
+
+def test_resolve_picks_the_site_packages_that_holds_fastapi_when_another_comes_first(
+    tmp_path: Path,
+) -> None:
+    fake_hermes = fake(tmp_path)
+
+    runtime = resolve(fake_hermes.launcher, path_env())
+
+    assert runtime == Runtime(
+        python=fake_hermes.python,
+        checkout=fake_hermes.checkout,
+        site_packages=fake_hermes.site_packages,
+    )
+    assert fake_hermes.tool_site_packages != runtime.site_packages
+
+
+def test_resolve_runs_the_launcher_without_hermes_home_and_with_lazy_installs_off(
+    tmp_path: Path,
+) -> None:
+    fake_hermes = fake(tmp_path)
+    caller_env = {**path_env(), "HERMES_HOME": "/real/home"}
+
+    resolve(fake_hermes.launcher, caller_env)
+
+    assert fake_hermes.env_log.read_text(encoding="utf-8").splitlines() == [
+        "HERMES_HOME=unset",
+        "HERMES_DISABLE_LAZY_INSTALLS=1",
+    ]
+
+
+def test_resolve_leaves_the_caller_env_unchanged(tmp_path: Path) -> None:
+    fake_hermes = fake(tmp_path)
+    caller_env = {**path_env(), "HERMES_HOME": "/real/home"}
+    before = dict(caller_env)
+
+    resolve(fake_hermes.launcher, caller_env)
+
+    assert caller_env == before
+
+
+def break_launcher_with_exit_code(fake_hermes: FakeHermes) -> None:
+    fake_hermes.launcher.write_text("#!/bin/sh\nexit 3\n", encoding="utf-8")
+
+
+BAD_LAUNCHER_OUTPUT = {
+    "empty-output": "",
+    "not-a-list": "{}",
+    "not-strings": "[1, 2]",
+    "relative-python": json.dumps(["python", "-I"]),
+    "missing-python": json.dumps(["/nowhere/at/all/python"]),
+}
+
+
+@pytest.mark.parametrize("launcher_text", BAD_LAUNCHER_OUTPUT.values(), ids=BAD_LAUNCHER_OUTPUT)
+def test_resolve_names_the_launcher_when_its_output_is_bad(
+    tmp_path: Path, launcher_text: str
+) -> None:
+    fake_hermes = fake(tmp_path, launcher_text=launcher_text)
+
+    with pytest.raises(HermesRuntimeError, match="hermes runtime") as raised:
+        resolve(fake_hermes.launcher, path_env())
+
+    assert str(fake_hermes.launcher) in str(raised.value)
+
+
+def test_resolve_names_the_launcher_when_it_exits_with_an_error(tmp_path: Path) -> None:
+    fake_hermes = fake(tmp_path)
+    break_launcher_with_exit_code(fake_hermes)
+
+    with pytest.raises(HermesRuntimeError, match="exited 3") as raised:
+        resolve(fake_hermes.launcher, path_env())
+
+    assert str(fake_hermes.launcher) in str(raised.value)
+
+
+def test_resolve_names_the_launcher_when_the_site_run_prints_no_sys_path(tmp_path: Path) -> None:
+    fake_hermes = fake(tmp_path, site_text="nothing to see\n")
+
+    with pytest.raises(HermesRuntimeError, match="no sys.path list") as raised:
+        resolve(fake_hermes.launcher, path_env())
+
+    assert str(fake_hermes.launcher) in str(raised.value)
+
+
+def test_resolve_names_the_launcher_when_no_entry_holds_hermes_constants(tmp_path: Path) -> None:
+    root_site = tmp_path / "gen" / "lib" / "python3.14" / "site-packages"
+    fake_hermes = fake(tmp_path, site_text=sys_path_text([root_site]))
+
+    with pytest.raises(HermesRuntimeError, match="hermes_constants.py") as raised:
+        resolve(fake_hermes.launcher, path_env())
+
+    assert str(fake_hermes.launcher) in str(raised.value)
+
+
+def test_resolve_names_the_launcher_when_no_entry_holds_a_fastapi_dist_info(
+    tmp_path: Path,
+) -> None:
+    fake_hermes = make_fake_hermes(tmp_path, packages={"starlette": "1.9.0"})
+
+    with pytest.raises(HermesRuntimeError, match="fastapi dist-info") as raised:
+        resolve(fake_hermes.launcher, path_env())
+
+    assert str(fake_hermes.launcher) in str(raised.value)
+
+
+def test_package_versions_gives_the_metadata_name_and_version(tmp_path: Path) -> None:
+    fake_hermes = fake(tmp_path)
+
+    assert package_versions(fake_hermes.site_packages) == PACKAGES
+
+
+def run_python_command(command: list[str]) -> dict[str, list[str]]:
+    done = subprocess.run(command, capture_output=True, text=True, timeout=60, check=True)
+    return json.loads(done.stdout)
+
+
+def own_runtime(tmp_path: Path) -> Runtime:
+    checkout = tmp_path / "tree"
+    site_packages = tmp_path / "site"
+    checkout.mkdir()
+    site_packages.mkdir()
+    return Runtime(python=Path(sys.executable), checkout=checkout, site_packages=site_packages)
+
+
+def test_python_command_runs_a_script_with_its_arguments_and_the_tree_first(
+    tmp_path: Path,
+) -> None:
+    runtime = own_runtime(tmp_path)
+    script = tmp_path / "show.py"
+    script.write_text(SCRIPT, encoding="utf-8")
+
+    seen = run_python_command(python_command(runtime, str(script), "a", "b"))
+
+    assert seen["argv"] == [str(script), "a", "b"]
+    assert seen["path"] == [str(runtime.checkout), str(runtime.site_packages)]
+
+
+def test_python_command_runs_c_code_with_its_arguments_and_the_tree_first(tmp_path: Path) -> None:
+    runtime = own_runtime(tmp_path)
+
+    seen = run_python_command(python_command(runtime, "-c", SCRIPT, "x"))
+
+    assert seen["argv"] == ["-c", "x"]
+    assert seen["path"] == [str(runtime.checkout), str(runtime.site_packages)]
+
+
+def test_python_command_puts_a_given_tree_before_the_checkout(tmp_path: Path) -> None:
+    runtime = own_runtime(tmp_path)
+    tree = tmp_path / "other-tree"
+    tree.mkdir()
+
+    seen = run_python_command(python_command(runtime, "-c", SCRIPT, tree=tree))
+
+    assert seen["path"] == [str(tree), str(runtime.site_packages)]
