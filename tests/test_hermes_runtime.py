@@ -23,6 +23,7 @@ from hermes_runtime import (
     resolve,
     snippet_env,
 )
+from hermes_tree import git_env
 
 PACKAGES = {"fastapi": "0.133.1", "starlette": "1.9.0"}
 
@@ -369,3 +370,32 @@ def test_the_resolver_leaves_the_real_dependency_store_unchanged() -> None:
     assert after is not None
     changes = store_changes(before, after)
     assert changes == [], f"the resolver changed the real dependency store: {changes}"
+
+
+def checkout_git_state(checkout: Path) -> tuple[str, str]:
+    """Return `git status --porcelain` and HEAD of the checkout. Both commands only read."""
+    outputs = [
+        subprocess.run(
+            ["git", "-C", str(checkout), *argv],
+            capture_output=True,
+            text=True,
+            timeout=30,
+            env=git_env(),
+            check=True,
+        ).stdout
+        for argv in (["status", "--porcelain"], ["rev-parse", "HEAD"])
+    ]
+    return outputs[0], outputs[1].strip()
+
+
+@pytest.mark.hermes
+def test_the_resolver_leaves_the_installed_checkout_status_and_head_unchanged(
+    installed_hermes: Runtime,
+) -> None:
+    launcher = find_launcher()
+    assert launcher is not None
+    before = checkout_git_state(installed_hermes.checkout)
+
+    resolve(launcher)
+
+    assert checkout_git_state(installed_hermes.checkout) == before

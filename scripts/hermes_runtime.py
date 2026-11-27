@@ -5,8 +5,11 @@ tool Python. This module runs that command, reads `sys.path` from it, and picks 
 and the package folder. It uses the standard library only, so scripts can run it before the
 project environment exists.
 
-The module never runs the launcher with the real Hermes home and never lets Hermes install.
-`launcher_env` removes HERMES_HOME and sets HERMES_DISABLE_LAZY_INSTALLS.
+The launcher run is read-only by design and never lets Hermes install. `launcher_env` removes
+HERMES_HOME, so the launcher uses its own default home (`~/.hermes`). It sets
+HERMES_DISABLE_LAZY_INSTALLS=1, so Hermes exits with an error when no dependency environment
+exists. Two hermes-marked tests check that a fresh lookup leaves the dependency store and the
+git status and HEAD of the installed checkout unchanged.
 """
 
 from __future__ import annotations
