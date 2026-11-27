@@ -37,7 +37,8 @@ Items the agent lists for Theo and the agent's own steps stay visible and editab
 - ✓ The pane renders the list as an interactive board, not as raw markdown. - v1.0
 - ✓ The agent sees Theo's own edits to the board on its next turn, with small injected context. - v1.0
 - ✓ Every Hermes host and every Desktop installs from the public repo `theo-deyle/hermes-session-tasks`; an update goes through `hermes plugins update` on each machine. - v1.0
-- ✓ The plugin reads sessions through the Hermes storage interface on Hermes v0.23.3 and later, and through `SessionDB` on an older Hermes. - v1.0 (version 0.2.1)- ✓ The devpc test setup runs against the Hermes that is installed now, with no fixed path to a Hermes venv. - Phase 8
+- ✓ The plugin reads sessions through the Hermes storage interface on Hermes v0.23.3 and later, and through `SessionDB` on an older Hermes. - v1.0 (version 0.2.1)
+- ✓ The devpc test setup runs against the Hermes that is installed now, with no fixed path to a Hermes venv. - Phase 8
 
 ### Active
 
