@@ -37,11 +37,10 @@ Items the agent lists for Theo and the agent's own steps stay visible and editab
 - ✓ The pane renders the list as an interactive board, not as raw markdown. - v1.0
 - ✓ The agent sees Theo's own edits to the board on its next turn, with small injected context. - v1.0
 - ✓ Every Hermes host and every Desktop installs from the public repo `theo-deyle/hermes-session-tasks`; an update goes through `hermes plugins update` on each machine. - v1.0
-- ✓ The plugin reads sessions through the Hermes storage interface on Hermes v0.23.3 and later, and through `SessionDB` on an older Hermes. - v1.0 (version 0.2.1)
+- ✓ The plugin reads sessions through the Hermes storage interface on Hermes v0.23.3 and later, and through `SessionDB` on an older Hermes. - v1.0 (version 0.2.1)- ✓ The devpc test setup runs against the Hermes that is installed now, with no fixed path to a Hermes venv. - Phase 8
 
 ### Active
 
-- [ ] The devpc test setup runs against the Hermes that is installed now, with no fixed path to a Hermes venv.
 - [ ] An item has a state from a configurable set, not only open and done: for example blocked, scheduled, cancelled, in progress in another session.
 - [ ] A scheduled item shows its date.
 - [ ] One master list shows the items of all sessions.
@@ -136,6 +135,10 @@ Package layout:
 | The REST routes take `session_id` from the request and refuse any extra body field; a stale route write answers HTTP 200 with `ok: false` and the current board | The pane names the focused session; a `confirmed` flag never crosses REST; Desktop turns 4xx into an opaque error string | ✓ Phase 3: D-24, D-25, live on both machines |
 | The Desktop half installs by a PowerShell script over the Desktop's own SSH link, with a host guard, an atomic copy and a SHA-256 line | A disk plugin loads uncompiled; the hash lets Theo compare with devpc in one line | ✓ Phase 3: Mac (`devbox`) and Windows PC (`devpc-ts`, home `%LOCALAPPDATA%\hermes`) |
 | No messaging gateway restart inside Phase 3; the Desktop backends restart by Theo quitting and reopening Desktop after an announcement | Claude stops no process; the schema did not change, so the gateway's older code stays safe | ✓ Phase 3: two announced restarts, `ps` checked each time |
+| The tests and the pin check find the installed Hermes through `hermes --print-runtime-command`; with no launcher they skip | A fixed venv path broke when Hermes moved to one Python with no venv; CI and a machine with no Hermes stay green | ✓ Phase 8: 43 real Hermes tests pass on Python 3.11 and 3.14 with 0 skipped on devpc |
+| The dev pins repeat the package versions of the installed Hermes, and a test compares the locked hashes with the Hermes lock | The tests run on the same packages as the real Hermes | ✓ Phase 8: starlette 1.9.0, pydantic 2.14.1, ruff 0.15.22 |
+| The session reader contract runs on release trees taken from the git data of the installed checkout (v0.23.2 and v0.23.4) | One installed Hermes has only one reader path; both paths need a real test | ✓ Phase 8: `session_db` and `storage` both pass |
+
 
 ## Evolution
 
@@ -155,4 +158,4 @@ This document evolves at phase transitions and milestone boundaries.
 4. Update Context with current state
 
 ---
-*Last updated: 2026-11-02 after Phase 3*
+*Last updated: 2026-11-26 after Phase 8*

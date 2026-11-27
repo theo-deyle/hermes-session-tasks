@@ -22,10 +22,10 @@ milestone_name: Task states and shared tasks
 
 ## Project Reference
 
-See: .planning/PROJECT.md (updated 2026-11-02)
+See: .planning/PROJECT.md (updated 2026-11-26)
 
 **Core value:** Items the agent lists for Theo stay visible and editable in the pane for the whole session, so Theo never scrolls up or asks the agent to repeat itself.
-**Current focus:** Phase 08 - Test setup for the newer Hermes
+**Current focus:** Phase 9 - Item states
 
 ## Current Position
 
@@ -216,6 +216,9 @@ Recent decisions affecting current work:
 - [Phase 08]: Plan 08-05: the live delta and cross tools take the Hermes modules from python_command and insert a checkout only with --checkout; make_home.py uses hermes_yaml.
 - [Phase 08]: CI skips the hermes tests through HERMES_BIN=/nonexistent/hermes; a static scan test forbids fixed Hermes paths in tests, scripts, ci.yml and CONTRIBUTING.md.
 - [Phase 08]: Plugin docs that say v0.24 stay unchanged in phase 8; a todo carries the v0.23.3 fix to the next plugin release.
+- [Phase 08]: The tests and the pin check find the installed Hermes through `hermes --print-runtime-command`; with no launcher they skip, and CI sets `HERMES_BIN=/nonexistent/hermes`
+- [Phase 08]: The dev pins repeat the installed Hermes versions (starlette 1.9.0, pydantic 2.14.1, ruff 0.15.22); a test compares the locked hashes with the Hermes lock
+- [Phase 08]: The session reader contract runs on the v0.23.2 tree (`session_db`) and the v0.23.4 tree (`storage`), taken from the git data of the installed checkout
 
 ### Pending Todos
 
@@ -223,9 +226,11 @@ Recent decisions affecting current work:
 - Reorder in the pane and in the agent tools is v2 (BORD-01). PROJECT.md still lists a reorder tool under "Pieces to build".
 - Master list and tasks shared across sessions (later milestone): `.planning/todos/pending/2026-11-13-master-list-and-tasks-shared-across-sessions.md`.
 - Configurable checkbox states and workflow (later milestone): `.planning/todos/pending/2026-11-13-configurable-checkbox-states-and-workflow.md`.
+- Plugin docs still name Hermes v0.24 for the storage interface; the fact is v0.23.3: `.planning/todos/pending/2026-11-26-storage-interface-version-in-plugin-docs.md`.
 
 ### Blockers/Concerns
 
+- [Phase 8] With no `hermes` launcher, or a mistyped `HERMES_BIN`, the Hermes tests and the pin check skip with a green result (review WR-02, by design for CI). On devpc the phase check requires 0 skipped.
 - The devpc symlink delivers the Python half only. `desktop/plugin.js` must reach the Mac and the Windows PC by script. Phase 3 proves this path.
 - The agent may never call the board tools if Hermes defers plugin tools behind a search step. Phase 2 measures the call rate.
 - Event delivery over SSH to the Windows client was never tested. Polling covers it. Phase 3 proves it.
@@ -253,4 +258,4 @@ Resume file: None
 
 ## Operator Next Steps
 
-- Start the next milestone with /gsd-new-milestone
+- Discuss Phase 9 (Item states) with /gsd-discuss-phase 9
