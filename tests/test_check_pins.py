@@ -19,7 +19,7 @@ PINS = {
     "pyright": "1.1.414",
 }
 RUNTIME_NAMES = {
-    # The resolver finds the package folder by the lowercase fastapi-*.dist-info folder name.
+    # The resolver finds the package folder by the lowercase fastapi-[0-9]*.dist-info folder name.
     "fastapi": "fastapi",
     "starlette": "Starlette",
     "pydantic": "Pydantic",

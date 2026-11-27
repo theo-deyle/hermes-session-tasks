@@ -25,6 +25,8 @@ from pathlib import Path
 LAUNCHER_TIMEOUT_SECONDS = 60
 LAUNCHER_NAME = "hermes"
 SYS_PATH_MARK = "sys.path = "
+# A digit after the name keeps `fastapi-cli-0.0.1.dist-info` out of the match.
+FASTAPI_DIST_INFO_PATTERN = "fastapi-[0-9]*.dist-info"
 
 # Runs as `python -I -c PRELUDE <tree> <site> <script-or--c> ...`. Plain list inserts put the
 # tree and the package folder first on sys.path. The prelude never reads the .pth files of the
@@ -153,7 +155,7 @@ def _pick(launcher: Path, entries: list[str]) -> tuple[Path, Path]:
         (
             Path(entry)
             for entry in entries
-            if entry.endswith("site-packages") and any(Path(entry).glob("fastapi-*.dist-info"))
+            if entry.endswith("site-packages") and any(Path(entry).glob(FASTAPI_DIST_INFO_PATTERN))
         ),
         None,
     )

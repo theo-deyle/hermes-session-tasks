@@ -76,8 +76,12 @@ def path_env() -> dict[str, str]:
     return {"PATH": os.environ["PATH"]}
 
 
-def fake(root: Path, **kwargs: str) -> FakeHermes:
-    return make_fake_hermes(root, packages=PACKAGES, **kwargs)
+def fake(
+    root: Path, *, launcher_text: str | None = None, site_text: str | None = None
+) -> FakeHermes:
+    return make_fake_hermes(
+        root, packages=PACKAGES, launcher_text=launcher_text, site_text=site_text
+    )
 
 
 @pytest.mark.hermes
@@ -88,7 +92,7 @@ def test_installed_hermes_gives_the_python_the_checkout_and_the_packages() -> No
     assert runtime.python.is_absolute()
     assert runtime.python.is_file()
     assert (runtime.checkout / "hermes_constants.py").is_file()
-    assert list(runtime.site_packages.glob("fastapi-*.dist-info"))
+    assert list(runtime.site_packages.glob("fastapi-[0-9]*.dist-info"))
 
 
 def test_find_launcher_gives_none_when_path_has_no_hermes_and_hermes_bin_is_unset(
@@ -134,6 +138,19 @@ def test_resolve_picks_the_site_packages_that_holds_fastapi_when_another_comes_f
         site_packages=fake_hermes.site_packages,
     )
     assert fake_hermes.tool_site_packages != runtime.site_packages
+
+
+def test_resolve_does_not_take_a_fastapi_cli_folder_for_the_fastapi_package(
+    tmp_path: Path,
+) -> None:
+    fake_hermes = make_fake_hermes(
+        tmp_path, packages=PACKAGES, tool_packages={"fastapi-cli": "0.0.1"}
+    )
+    assert (fake_hermes.tool_site_packages / "fastapi-cli-0.0.1.dist-info").is_dir()
+
+    runtime = resolve(fake_hermes.launcher, path_env())
+
+    assert runtime.site_packages == fake_hermes.site_packages
 
 
 def test_resolve_runs_the_launcher_without_hermes_home_and_with_lazy_installs_off(

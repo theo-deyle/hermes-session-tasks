@@ -48,10 +48,14 @@ def make_fake_hermes(
     root: Path,
     *,
     packages: Mapping[str, str],
+    tool_packages: Mapping[str, str] | None = None,
     launcher_text: str | None = None,
     site_text: str | None = None,
 ) -> FakeHermes:
-    """Build the fake folders under root. The tool site-packages comes first on the sys.path."""
+    """Build the fake folders under root. The tool site-packages comes first on the sys.path.
+
+    tool_packages adds dist-info folders to the tool site-packages.
+    """
     checkout = root / "checkout"
     site_packages = root / "gen" / "lib" / "python3.14" / "site-packages"
     tool_site_packages = root / "tool" / "lib" / "python3.14" / "site-packages"
@@ -65,6 +69,8 @@ def make_fake_hermes(
     )
     for name, version in packages.items():
         _write_dist_info(site_packages, name, version)
+    for name, version in (tool_packages or {}).items():
+        _write_dist_info(tool_site_packages, name, version)
 
     python = root / "python"
     site_out = root / "site.out"
