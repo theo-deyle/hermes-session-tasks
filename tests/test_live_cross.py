@@ -114,6 +114,13 @@ def test_seed_then_board_in_a_temporary_home(hermes_home: Path) -> None:
 # ---- refusals, the board read, the call listing and the gateway stop ----
 
 
+def test_cross_live_checkout_is_optional() -> None:
+    cross = load_live("cross_live_checkout", CROSS_LIVE)
+
+    assert cross._checkout(None) is None  # pyright: ignore[reportPrivateUsage]
+    assert cross._checkout("/x") == Path("/x")  # pyright: ignore[reportPrivateUsage]
+
+
 def seed_argv() -> list[str]:
     return ["seed", "--session", SOURCE, "--title", TITLE, "--ops", OPS]
 
