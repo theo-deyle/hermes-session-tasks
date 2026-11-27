@@ -8,9 +8,9 @@
 
 ### Test setup (ENV)
 
-- [ ] **ENV-01**: The pin check and every test that runs against the real Hermes find the Hermes Python and its packages from the installed Hermes, with no fixed venv path.
-- [ ] **ENV-02**: `./scripts/check.sh` prints `check: all ok` on devpc with the Hermes that is installed there.
-- [ ] **ENV-03**: The contract test of the session reader runs against the real Hermes on both paths: the storage interface and the old `SessionDB`.
+- [x] **ENV-01**: The pin check and every test that runs against the real Hermes find the Hermes Python and its packages from the installed Hermes, with no fixed venv path.
+- [x] **ENV-02**: `./scripts/check.sh` prints `check: all ok` on devpc with the Hermes that is installed there.
+- [x] **ENV-03**: The contract test of the session reader runs against the real Hermes on both paths: the storage interface and the old `SessionDB`.
 
 ### Item states (STAT)
 

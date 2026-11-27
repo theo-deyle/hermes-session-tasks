@@ -3,17 +3,17 @@ gsd_state_version: "1.0"
 milestone: v1.1
 current_phase: 08
 current_phase_name: Test setup for the newer Hermes
-status: executing
-stopped_at: Completed 08-05-PLAN.md
-last_updated: "2026-11-27T03:55:46.740Z"
+status: verifying
+stopped_at: Completed 08-06-PLAN.md
+last_updated: "2026-11-27T04:16:15.197Z"
 last_activity: 2026-11-26
 last_activity_desc: Phase 08 execution started
-state_head: f9371d11bb9c23b67c5956d9bc4555468ab35302
+state_head: d991c9131abebf68bedda672dc6651def1d80a54
 progress:
   total_phases: 3
   completed_phases: 0
   total_plans: 6
-  completed_plans: 5
+  completed_plans: 6
 milestone_name: Task states and shared tasks
 ---
 
@@ -30,7 +30,7 @@ See: .planning/PROJECT.md (updated 2026-11-02)
 
 Phase: 08 (Test setup for the newer Hermes) — EXECUTING
 Plan: 6 of 6
-Status: Ready to execute
+Status: Phase complete — ready for verification
 Last activity: 2026-11-26 — Phase 08 execution started
 
 
@@ -115,6 +115,7 @@ Last activity: 2026-11-26 — Phase 08 execution started
 | Phase 08 P03 | 12 min | 2 tasks | 4 files |
 | Phase 08 P04 | 7 min | 2 tasks | 5 files |
 | Phase 08 P05 | 15 min | 2 tasks | 6 files |
+| Phase 08 P06 | 14 min | 2 tasks | 8 files |
 
 ## Accumulated Context
 
@@ -211,6 +212,8 @@ Recent decisions affecting current work:
 - [Phase 08]: Dev pins follow the installed Hermes: starlette 1.9.0, pydantic 2.14.1, ruff 0.15.22; LOCK_SNAPSHOT guards the seven shared packages on every runner
 - [Phase 08]: The two tag names live in tests/hermes_tree.py only; the installed tree may report either reader kind, so a later hermes update keeps the contract test valid
 - [Phase 08]: Plan 08-05: the live delta and cross tools take the Hermes modules from python_command and insert a checkout only with --checkout; make_home.py uses hermes_yaml.
+- [Phase 08]: CI skips the hermes tests through HERMES_BIN=/nonexistent/hermes; a static scan test forbids fixed Hermes paths in tests, scripts, ci.yml and CONTRIBUTING.md.
+- [Phase 08]: Plugin docs that say v0.24 stay unchanged in phase 8; a todo carries the v0.23.3 fix to the next plugin release.
 
 ### Pending Todos
 
@@ -242,8 +245,8 @@ Items acknowledged and deferred at milestone close, most recent first:
 
 ## Session Continuity
 
-Last session: 2026-11-27T03:55:46.659Z
-Stopped at: Completed 08-05-PLAN.md
+Last session: 2026-11-27T04:16:15.117Z
+Stopped at: Completed 08-06-PLAN.md
 Resume file: None
 
 ## Operator Next Steps
