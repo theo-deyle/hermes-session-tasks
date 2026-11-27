@@ -1,8 +1,8 @@
 """The catalog entry file matches the plugin manifest and passes the Hermes catalog checks (DEV-06, D-51).
 
 The stdlib tests read both files line by line, because the dev group has no YAML parser.
-The two `hermes` tests run the Hermes validator and the Hermes loader in the gateway
-Python. They skip when the Hermes checkout is absent.
+The two `hermes` tests run the Hermes validator and the Hermes loader in the installed
+Hermes Python. They run the installed Hermes Python and skip only when no hermes launcher exists.
 """
 
 from __future__ import annotations
@@ -12,13 +12,11 @@ import subprocess
 from pathlib import Path
 
 import pytest
-from conftest import HERMES_AGENT_REPO
+from hermes_runtime import Runtime, python_command, snippet_env
 
 ROOT = Path(__file__).resolve().parent.parent
 CATALOG = ROOT / "catalog" / "hermes-session-tasks.yaml"
 MANIFEST = ROOT / "plugin" / "plugin.yaml"
-GATEWAY_PYTHON = HERMES_AGENT_REPO / "venv" / "bin" / "python"
-VALIDATOR = HERMES_AGENT_REPO / "scripts" / "validate_plugin_catalog.py"
 REPO_URL = "https://github.com/theo-deyle/hermes-session-tasks"
 INSTALL_IDENTIFIER = f"{REPO_URL}#plugin"
 SUBPROCESS_TIMEOUT_SECONDS = 120
@@ -130,12 +128,14 @@ def test_the_known_issue_is_listed() -> None:
 
 
 @pytest.mark.hermes
-def test_hermes_validator_accepts_the_entry() -> None:
+def test_hermes_validator_accepts_the_entry(installed_hermes: Runtime, hermes_home: Path) -> None:
+    validator = installed_hermes.checkout / "scripts" / "validate_plugin_catalog.py"
     result = subprocess.run(
-        [str(GATEWAY_PYTHON), str(VALIDATOR), str(CATALOG)],
+        python_command(installed_hermes, str(validator), str(CATALOG)),
         capture_output=True,
         text=True,
         timeout=SUBPROCESS_TIMEOUT_SECONDS,
+        env=snippet_env(hermes_home),
         check=False,
     )
 
@@ -144,13 +144,16 @@ def test_hermes_validator_accepts_the_entry() -> None:
 
 
 @pytest.mark.hermes
-def test_hermes_loader_gives_the_install_identifier() -> None:
+def test_hermes_loader_gives_the_install_identifier(
+    installed_hermes: Runtime, hermes_home: Path, tmp_path: Path
+) -> None:
     result = subprocess.run(
-        [str(GATEWAY_PYTHON), "-c", LOADER_SNIPPET, str(CATALOG)],
+        python_command(installed_hermes, "-c", LOADER_SNIPPET, str(CATALOG)),
         capture_output=True,
         text=True,
         timeout=SUBPROCESS_TIMEOUT_SECONDS,
-        cwd=HERMES_AGENT_REPO,
+        env=snippet_env(hermes_home),
+        cwd=tmp_path,
         check=False,
     )
 

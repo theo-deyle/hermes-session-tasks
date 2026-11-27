@@ -10,7 +10,7 @@ from pathlib import Path
 from typing import Any
 
 import pytest
-from conftest import HERMES_AGENT_REPO
+from hermes_runtime import Runtime
 from pane_rig import (
     EVENT_TYPE,
     HARNESS,
@@ -374,7 +374,6 @@ def test_plugin_never_names_todo(plugin_source: str) -> None:
 
 
 CLASS_LITERAL_RE = re.compile(r"className:\s*'([^']*)'|const [A-Z_]+_CLASS = '([^']*)'")
-DESKTOP_SRC = HERMES_AGENT_REPO / "apps" / "desktop" / "src"
 DESKTOP_SUFFIXES = (".ts", ".tsx", ".css")
 
 
@@ -410,11 +409,11 @@ def test_unshipped_classes_reports_a_missing_name(tmp_path: Path) -> None:
 
 
 @pytest.mark.hermes
-def test_every_plugin_class_ships_in_desktop(plugin_source: str) -> None:
+def test_every_plugin_class_ships_in_desktop(plugin_source: str, installed_hermes: Runtime) -> None:
     tokens = class_tokens(plugin_source)
 
     assert tokens
-    missing = unshipped_classes(tokens, DESKTOP_SRC)
+    missing = unshipped_classes(tokens, installed_hermes.checkout / "apps" / "desktop" / "src")
     assert missing == [], f"classes that Desktop does not compile: {missing}"
 
 
