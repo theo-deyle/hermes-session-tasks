@@ -21,6 +21,7 @@ from hermes_runtime import (
     package_versions,
     python_command,
     resolve,
+    snippet_env,
 )
 
 PACKAGES = {"fastapi": "0.133.1", "starlette": "1.9.0"}
@@ -230,3 +231,81 @@ def test_python_command_puts_a_given_tree_before_the_checkout(tmp_path: Path) ->
     seen = run_python_command(python_command(runtime, "-c", SCRIPT, tree=tree))
 
     assert seen["path"] == [str(tree), str(runtime.site_packages)]
+
+
+def make_store(root: Path) -> Path:
+    """A small fake dependency store: one key folder with facts, an input and one generation."""
+    key = root / "installs" / "k"
+    (key / "inputs").mkdir(parents=True)
+    (key / "environments" / "g1").mkdir(parents=True)
+    (key / "facts.json").write_text("a", encoding="utf-8")
+    (key / "inputs" / "uv.lock").write_text("lock", encoding="utf-8")
+    return key
+
+
+def test_store_snapshot_gives_none_when_the_store_folder_is_missing(tmp_path: Path) -> None:
+    assert store_snapshot(tmp_path) is None
+
+
+def test_store_changes_names_each_new_changed_and_removed_entry_sorted_by_path(
+    tmp_path: Path,
+) -> None:
+    key = make_store(tmp_path)
+    before = store_snapshot(tmp_path)
+    assert before is not None
+
+    (key / "environments" / "g2").mkdir()
+    (key / "facts.json").write_text("longer text", encoding="utf-8")
+    (key / "inputs" / "uv.lock").unlink()
+    after = store_snapshot(tmp_path)
+    assert after is not None
+
+    assert store_changes(before, after) == [
+        "new: installs/k/environments/g2",
+        "changed: installs/k/facts.json",
+        "removed: installs/k/inputs/uv.lock",
+    ]
+
+
+@pytest.mark.parametrize("skipped", [".leases", "venv", "workspace"])
+def test_store_changes_ignores_a_new_file_under_a_skipped_folder(
+    tmp_path: Path, skipped: str
+) -> None:
+    key = make_store(tmp_path)
+    before = store_snapshot(tmp_path)
+    assert before is not None
+
+    folder = key / "environments" / "g1" / skipped
+    folder.mkdir()
+    (folder / "lock-1").write_text("x", encoding="utf-8")
+    after = store_snapshot(tmp_path)
+    assert after is not None
+
+    assert store_changes(before, after) == []
+
+
+def test_snippet_env_points_hermes_home_at_the_given_folder(tmp_path: Path) -> None:
+    before = dict(os.environ)
+
+    env = snippet_env(tmp_path)
+
+    assert env["HERMES_HOME"] == str(tmp_path)
+    assert env["HERMES_DISABLE_LAZY_INSTALLS"] == "1"
+    assert env["PYTHONDONTWRITEBYTECODE"] == "1"
+    assert dict(os.environ) == before
+
+
+@pytest.mark.hermes
+def test_the_resolver_leaves_the_real_dependency_store_unchanged() -> None:
+    real_home = Path.home() / ".hermes"
+    launcher = find_launcher()
+    assert launcher is not None
+    before = store_snapshot(real_home)
+    assert before
+
+    resolve(launcher)
+
+    after = store_snapshot(real_home)
+    assert after is not None
+    changes = store_changes(before, after)
+    assert changes == [], f"the resolver changed the real dependency store: {changes}"
