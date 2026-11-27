@@ -94,7 +94,7 @@ def test_the_lock_holds_the_snapshot_artifacts_of_every_shared_package() -> None
 
 def test_a_changed_hash_in_the_lock_breaks_the_snapshot(tmp_path: Path) -> None:
     text = (ROOT / "uv.lock").read_text(encoding="utf-8")
-    start = text.index('name = "starlette"')
+    start = text.index('[[package]]\nname = "starlette"\n')
     match = HASH_PATTERN.search(text, start)
     assert match is not None
     changed = tmp_path / "uv.lock"
