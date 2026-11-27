@@ -4,16 +4,16 @@ milestone: v1.1
 current_phase: 08
 current_phase_name: Test setup for the newer Hermes
 status: executing
-stopped_at: Completed 08-01-PLAN.md
-last_updated: "2026-11-27T03:07:37.399Z"
+stopped_at: Completed 08-02-PLAN.md
+last_updated: "2026-11-27T03:25:18.866Z"
 last_activity: 2026-11-26
 last_activity_desc: Phase 08 execution started
-state_head: 979fccfcabef08194a0b2f73fc4e1dcd1e288e6d
+state_head: 648db1eb77b894ae872b999098d3cd2131ccf981
 progress:
   total_phases: 3
   completed_phases: 0
   total_plans: 6
-  completed_plans: 1
+  completed_plans: 2
 milestone_name: Task states and shared tasks
 ---
 
@@ -29,7 +29,7 @@ See: .planning/PROJECT.md (updated 2026-11-02)
 ## Current Position
 
 Phase: 08 (Test setup for the newer Hermes) — EXECUTING
-Plan: 2 of 6
+Plan: 3 of 6
 Status: Ready to execute
 Last activity: 2026-11-26 — Phase 08 execution started
 
@@ -111,6 +111,7 @@ Last activity: 2026-11-26 — Phase 08 execution started
 | Phase 07 P05 | 40 min | 3 tasks | 12 files |
 | Phase 07 P07 | n/a | 3 tasks | 1 files |
 | Phase 08 P01 | 7 min | 3 tasks | 6 files |
+| Phase 08 P02 | 25 min | 2 tasks | 5 files |
 
 ## Accumulated Context
 
@@ -203,6 +204,8 @@ Recent decisions affecting current work:
 - [Phase 07]: 07-05: back() sets the focus flag only when a board is under view, so a picked-focused-board call to back() never leaves a stale flag that steals focus later.
 - [Phase 08]: A hermes test skips only when no hermes launcher exists. A failed lookup with a launcher present gives a test error.
 - [Phase 08]: The resolver runs the launcher with no HERMES_HOME and HERMES_DISABLE_LAZY_INSTALLS=1. A test compares the real dependency store around one run.
+- [Phase 08]: Pin gate skips only when no hermes launcher exists; a broken lookup fails with a hermes runtime line and exit 1
+- [Phase 08]: Dev pins follow the installed Hermes: starlette 1.9.0, pydantic 2.14.1, ruff 0.15.22; LOCK_SNAPSHOT guards the seven shared packages on every runner
 
 ### Pending Todos
 
@@ -234,8 +237,8 @@ Items acknowledged and deferred at milestone close, most recent first:
 
 ## Session Continuity
 
-Last session: 2026-11-27T03:07:37.326Z
-Stopped at: Completed 08-01-PLAN.md
+Last session: 2026-11-27T03:25:18.802Z
+Stopped at: Completed 08-02-PLAN.md
 Resume file: None
 
 ## Operator Next Steps
