@@ -31,13 +31,13 @@ WR-02 and every Info finding are out of scope by request. They stay open in REVI
 **Applied fix:** The module docstring now says the truth. `launcher_env` removes `HERMES_HOME`, so the launcher uses its default home. The run is read-only by design, with lazy installs off. The behaviour of `launcher_env` is unchanged. A new `hermes` test reads `git status --porcelain` and `HEAD` of the installed checkout before and after one fresh `resolve` call and asserts both are equal. It uses `git_env` from `tests/hermes_tree.py`, so it only reads.
 **Status:** fixed. The reviewer's other ideas (a snapshot of the whole home, and a trial with a temporary home) were not in the request scope.
 
-### WR-03: `git_env` keeps `GIT_DIR`, `GIT_WORK_TREE` and `GIT_INDEX_FILE`
+### WR-03: `git_env` keeps `GIT_DIR`, `GIT_WORK_TREE` and `GIT_INDEX_FILE`, so a test can write to the project repo
 
 **Files modified:** `tests/hermes_tree.py`, `tests/test_hermes_tree.py`
 **Commit:** 15b7153
 **Applied fix:** `git_env()` drops `GIT_DIR`, `GIT_WORK_TREE`, `GIT_INDEX_FILE`, `GIT_COMMON_DIR` and `GIT_OBJECT_DIRECTORY` through the constant `GIT_LOCATION_VARS`. A new test sets all five with `monkeypatch.setenv` and asserts `git_env()` holds none. The test failed before the fix.
 
-### WR-04: The `fastapi-*.dist-info` glob also matches `fastapi-cli`
+### WR-04: The `fastapi-*.dist-info` glob also matches `fastapi-cli` and `fastapi-cloud-cli`
 
 **Files modified:** `scripts/hermes_runtime.py`, `tests/test_hermes_runtime.py`, `tests/fake_hermes.py`, `tests/test_check_pins.py`
 **Commit:** 068fee4
