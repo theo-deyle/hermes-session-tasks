@@ -37,7 +37,7 @@ Items the agent lists for Theo and the agent's own steps stay visible and editab
 - ✓ The pane renders the list as an interactive board, not as raw markdown. - v1.0
 - ✓ The agent sees Theo's own edits to the board on its next turn, with small injected context. - v1.0
 - ✓ Every Hermes host and every Desktop installs from the public repo `theo-deyle/hermes-session-tasks`; an update goes through `hermes plugins update` on each machine. - v1.0
-- ✓ The plugin reads sessions through the Hermes storage interface on Hermes v0.24 and later, and through `SessionDB` on an older Hermes. - v1.0 (version 0.2.1)
+- ✓ The plugin reads sessions through the Hermes storage interface on Hermes v0.23.3 and later, and through `SessionDB` on an older Hermes. - v1.0 (version 0.2.1)
 
 ### Active
 
@@ -110,7 +110,7 @@ Package layout:
 ## Constraints
 
 - **Tech stack**: uv for the dev environment, ruff, pyright, pytest - house Python tooling.
-- **Runtime**: the Desktop SSH gateways on devpc run Python 3.14.9 (verified 2026-10-30, `~/.hermes/tools/python-3.14.9+20261021-linux-x64`); the `~/.hermes/hermes-agent/venv` is Python 3.11.16. Plugin code must run and be tested on both 3.11 and 3.14, and import only the standard library plus fastapi and pydantic.
+- **Runtime**: Hermes v0.23.2 on devpc runs one Python for the gateway and the Desktop backends: 3.14.9 from `~/.hermes/tools/python-3.14.9+20261021-linux-x64` (verified 2026-11-26). The checkout has no venv; the packages sit in a dependency generation under `~/.hermes/installs/`. The tests find the Python, the checkout and the packages with `hermes --print-runtime-command` (`scripts/hermes_runtime.py`). Plugin code must run and be tested on both 3.11 and 3.14, and import only the standard library plus fastapi and pydantic.
 - **Desktop**: plain ESM, no build step, SDK imports only - Hermes Desktop loads one plain file.
 - **Structure**: small modules with one responsibility each, structure planned first - house coding rule.
 - **Secrets**: none needed; if one is ever needed it comes from Infisical - house rule.
@@ -118,7 +118,7 @@ Package layout:
 - **Commit identity**: Theo Deyle <theo.deyle@donmor.ca>.
 - **Repo**: GSD project in this repo. The public repo `theo-deyle/hermes-session-tasks` (remote `public`, MIT) is the install source for every Hermes host and every Desktop. The org repo `Don-Mor-Software-Group/hermes-session-tasks` (remote `origin`, private) takes changes only through a pull request.
 - **Deploy**: every host, devpc too, holds an installed copy from the public repo (`hermes plugins install theo-deyle/hermes-session-tasks#plugin --enable`). An update is: push to `public`, then `hermes plugins update hermes-session-tasks` on each machine that has its own Hermes. Desktop copies the pane from the Hermes on its own machine. A pane-only change needs no gateway restart. Announce a gateway restart before it happens: it drops live Desktop connections.
-- **Hermes versions**: Hermes Agent v0.22.5 or later. Hermes removes `hermes_state` no earlier than v0.27.0; the plugin already uses the storage interface when Hermes has it.
+- **Hermes versions**: Hermes Agent v0.22.5 or later. Hermes removes `hermes_state` no earlier than v0.27.0; the plugin already uses the storage interface when Hermes has it. The storage interface (`persistence_assembly`) starts in v0.23.3.
 - **Boundary**: never read, write, wrap or replace `todo_list`.
 
 ## Key Decisions
