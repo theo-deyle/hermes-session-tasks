@@ -1,4 +1,4 @@
-"""Shared fixtures: tmp Hermes home, no network, fake clock, hermes marker skip."""
+"""Shared fixtures: tmp Hermes home, no network, fake clock, installed Hermes, hermes marker skip."""
 
 from __future__ import annotations
 
@@ -13,6 +13,7 @@ from typing import Any, TypeAlias
 import pytest
 from api_client import unload_plugin_api
 from fakes import FakeReaderFactory, SessionSpec
+from hermes_runtime import Runtime, find_launcher, installed
 from pane_rig import Rig
 from session_tasks import paths
 from session_tasks.db import ConnFactory
@@ -24,6 +25,7 @@ pytest_plugins = ["home_guard"]
 HERMES_AGENT_REPO = Path(
     os.environ.get("HERMES_AGENT_REPO", str(Path.home() / ".hermes" / "hermes-agent"))
 ).expanduser()
+NO_LAUNCHER_REASON = "no hermes launcher: PATH has no hermes and HERMES_BIN names none"
 CLOCK_START = datetime(2026, 10, 30, 12, 0, 0, tzinfo=UTC)
 INTERNET_FAMILIES = (socket.AF_INET, socket.AF_INET6)
 
@@ -114,10 +116,19 @@ def rig(store: BoardStore, resolver_for: ResolverFor) -> Iterator[Rig]:
     unload_plugin_api()
 
 
+@pytest.fixture(scope="session")
+def installed_hermes() -> Runtime:
+    """The installed Hermes runtime. A broken lookup raises, so the test errors, never skips."""
+    runtime = installed()
+    if runtime is None:
+        pytest.skip(NO_LAUNCHER_REASON)
+    return runtime
+
+
 def pytest_collection_modifyitems(config: pytest.Config, items: list[pytest.Item]) -> None:
-    if HERMES_AGENT_REPO.is_dir():
+    if find_launcher() is not None:
         return
-    skip = pytest.mark.skip(reason=f"hermes-agent checkout not found at {HERMES_AGENT_REPO}")
+    skip = pytest.mark.skip(reason=NO_LAUNCHER_REASON)
     for item in items:
         if "hermes" in item.keywords:
             item.add_marker(skip)

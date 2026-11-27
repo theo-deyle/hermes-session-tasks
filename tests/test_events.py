@@ -1,15 +1,14 @@
 """`board.updated` goes out after every changed write, from the tool and from the route.
 
 A recording fake stands in for `hermes_cli.plugin_events`. The code under test uses the
-default wiring and no injected publisher. One test runs the real Hermes name function in
-the gateway venv (marker hermes).
+default wiring and no injected publisher. One test runs the real Hermes name function in the
+installed Hermes Python (marker hermes).
 """
 
 from __future__ import annotations
 
 import json
 import logging
-import os
 import subprocess
 import sys
 from collections.abc import Callable, Iterator
@@ -25,8 +24,8 @@ from api_client import (
     make_client,
     unload_plugin_api,
 )
-from conftest import HERMES_AGENT_REPO
 from fakes import FakeCtx, FakeReaderFactory, SessionSpec
+from hermes_runtime import Runtime, python_command, snippet_env
 from session_tasks import board_api, events
 from session_tasks.board_api import BoardApi
 from session_tasks.board_tools import BoardTools
@@ -36,10 +35,11 @@ from session_tasks.model import AddItem, SetText
 from session_tasks.store import BoardStore
 from session_tasks.wiring import register
 
-GATEWAY_PYTHON = HERMES_AGENT_REPO / "venv" / "bin" / "python"
 SNIPPET = """
 import sys
 
+# The real broadcast_plugin_event then takes its "no tui_gateway in this process" branch.
+sys.modules["tui_gateway.server"] = None
 sys.dont_write_bytecode = True
 plugin_dir, checkout_dir = sys.argv[1:3]
 sys.path.insert(0, checkout_dir)
@@ -145,19 +145,20 @@ def test_an_alias_session_publishes_its_own_id_and_the_root(
 
 
 @pytest.mark.hermes
-def test_hermes_event_name_matches_the_wire_name(tmp_path: Path, hermes_home: Path) -> None:
-    if not GATEWAY_PYTHON.exists():
-        pytest.skip(f"gateway venv python not found at {GATEWAY_PYTHON}")
+def test_hermes_event_name_matches_the_wire_name(
+    installed_hermes: Runtime, hermes_home: Path, tmp_path: Path
+) -> None:
     work = tmp_path / "work"
     work.mkdir()
-    env = {**os.environ, "HERMES_HOME": str(hermes_home)}
 
     done = subprocess.run(
-        [str(GATEWAY_PYTHON), "-I", "-c", SNIPPET, str(PLUGIN_DIR), str(HERMES_AGENT_REPO)],
+        python_command(
+            installed_hermes, "-c", SNIPPET, str(PLUGIN_DIR), str(installed_hermes.checkout)
+        ),
         capture_output=True,
         text=True,
         timeout=120,
-        env=env,
+        env=snippet_env(hermes_home),
         cwd=work,
         check=False,
     )
@@ -165,6 +166,7 @@ def test_hermes_event_name_matches_the_wire_name(tmp_path: Path, hermes_home: Pa
     assert done.returncode == 0, done.stderr
     assert done.stdout.strip().splitlines() == [WIRE_NAME, "no raise"]
     assert not (hermes_home / "plugin-data").exists()
+    assert not (hermes_home / "installs").exists()
 
 
 DELEGATE_SPECS = {
