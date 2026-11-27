@@ -177,3 +177,13 @@ def test_fake_reader_titles_and_messages_match_the_real_session_db(
     }
     assert {sid: real["titles"][sid] for sid in expected} == expected
     assert real["state_db_unchanged"] is True
+
+
+def test_reader_kind_matches_the_tree(
+    tmp_path: Path, hermes_home: Path, contract_tree: ContractTree, installed_hermes: Runtime
+) -> None:
+    real = run_snippet(tmp_path, hermes_home, installed_hermes, contract_tree.path)
+
+    assert real["reader_kind"] in contract_tree.kinds
+    state_file = Path(real["hermes_state_file"])
+    assert state_file.is_relative_to(contract_tree.path.resolve())
