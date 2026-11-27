@@ -52,9 +52,26 @@
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| ENV-01, ENV-02, ENV-03 | 8 | Pending |
-| STAT-01 to STAT-09 | 9 | Pending |
-| SHAR-01 to SHAR-08 | 10 | Pending |
+| ENV-01 | 8 | Complete |
+| ENV-02 | 8 | Complete |
+| ENV-03 | 8 | Complete |
+| STAT-01 | 9 | Pending |
+| STAT-02 | 9 | Pending |
+| STAT-03 | 9 | Pending |
+| STAT-04 | 9 | Pending |
+| STAT-05 | 9 | Pending |
+| STAT-06 | 9 | Pending |
+| STAT-07 | 9 | Pending |
+| STAT-08 | 9 | Pending |
+| STAT-09 | 9 | Pending |
+| SHAR-01 | 10 | Pending |
+| SHAR-02 | 10 | Pending |
+| SHAR-03 | 10 | Pending |
+| SHAR-04 | 10 | Pending |
+| SHAR-05 | 10 | Pending |
+| SHAR-06 | 10 | Pending |
+| SHAR-07 | 10 | Pending |
+| SHAR-08 | 10 | Pending |
 
 - v1.1 requirements: 20 total
 - Mapped to phases: 20

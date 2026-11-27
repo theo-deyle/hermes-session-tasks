@@ -6,7 +6,7 @@
     {
       "number": "8",
       "name": "Test setup for the newer Hermes",
-      "status": "in_progress"
+      "status": "complete"
     },
     {
       "number": "9",
@@ -21,8 +21,8 @@
   ],
   "next": {
     "command": "/gsd-progress --next",
-    "label": "Advance to the next step (verify)",
-    "reason": "Phase 1 of 3 · ready to verify"
+    "label": "Advance to the next step (plan phase 9)",
+    "reason": "Phase 2 of 3 — needs a plan"
   },
-  "updated_at": "2026-11-27T04:16:13.534Z"
+  "updated_at": "2026-11-27T04:52:17.864Z"
 }

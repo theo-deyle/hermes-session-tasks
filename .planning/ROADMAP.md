@@ -7,7 +7,7 @@
 
 ## Phases
 
-- [ ] **Phase 8: Test setup for the newer Hermes** - The checks on devpc run against the installed Hermes again.
+- [x] **Phase 8: Test setup for the newer Hermes** - The checks on devpc run against the installed Hermes again. (completed 2026-11-26)
 - [ ] **Phase 9: Item states** - An item carries a state from a configurable set, with a date for the scheduled state.
 - [ ] **Phase 10: Master list and shared items** - One list shows all session items, and one item can live on several boards.
 
@@ -22,7 +22,7 @@
   2. `uv run pytest -q -rs -m hermes` runs with 0 skipped and 0 failed on devpc.
   3. No file under `tests/` or `scripts/` names `~/.hermes/hermes-agent/venv`.
   4. The session reader contract test passes on the storage interface path, and on the `SessionDB` path when the installed Hermes still has it.
-**Plans**: 6/6 plans executed
+**Plans**: 6/6 plans complete
 
 Plans:
 **Wave 1**
@@ -67,6 +67,6 @@ Plans:
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 8. Test setup for the newer Hermes | 6/6 | In Progress | - |
+| 8. Test setup for the newer Hermes | 6/6 | Complete    | 2026-11-26 |
 | 9. Item states | 0/0 | Not started | - |
 | 10. Master list and shared items | 0/0 | Not started | - |

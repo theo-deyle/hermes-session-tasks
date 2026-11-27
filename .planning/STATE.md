@@ -1,19 +1,20 @@
 ---
 gsd_state_version: "1.0"
 milestone: v1.1
-current_phase: 08
-current_phase_name: Test setup for the newer Hermes
-status: verifying
-stopped_at: Completed 08-06-PLAN.md
-last_updated: "2026-11-27T04:16:15.197Z"
+current_phase: 9
+current_phase_name: Item states
+status: planning
+stopped_at: Phase 08 complete, ready to plan Phase 9
+last_updated: "2026-11-27T04:52:17.834Z"
 last_activity: 2026-11-26
-last_activity_desc: Phase 08 execution started
-state_head: d991c9131abebf68bedda672dc6651def1d80a54
+last_activity_desc: Phase 08 complete, transitioned to Phase 9
+state_head: 5d006dbb199e84fef9e070772e4c2370e07c0042
 progress:
   total_phases: 3
-  completed_phases: 0
+  completed_phases: 1
   total_plans: 6
   completed_plans: 6
+  percent: 33
 milestone_name: Task states and shared tasks
 ---
 
@@ -24,20 +25,20 @@ milestone_name: Task states and shared tasks
 See: .planning/PROJECT.md (updated 2026-11-02)
 
 **Core value:** Items the agent lists for Theo stay visible and editable in the pane for the whole session, so Theo never scrolls up or asks the agent to repeat itself.
-**Current focus:** Phase 08 — Test setup for the newer Hermes
+**Current focus:** Phase 08 - Test setup for the newer Hermes
 
 ## Current Position
 
-Phase: 08 (Test setup for the newer Hermes) — EXECUTING
-Plan: 6 of 6
-Status: Phase complete — ready for verification
-Last activity: 2026-11-26 — Phase 08 execution started
+Phase: 9 - Item states
+Plan: Not started
+Status: Ready to plan
+Last activity: 2026-11-26 - Phase 08 complete, transitioned to Phase 9
 
 
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 53
+- Total plans completed: 59
 - Average duration: - min
 - Total execution time: 0.0 hours
 
@@ -51,6 +52,7 @@ Last activity: 2026-11-26 — Phase 08 execution started
 | 05 | 7 | - | - |
 | 3 | 12 | - | - |
 | 6 | 12 | - | - |
+| 08 | 6 | - | - |
 
 **Recent Trend:**
 - Last 5 plans: none yet
@@ -153,8 +155,8 @@ Recent decisions affecting current work:
 - [Phase 02]: Prompt section is one static 736 character str; skill description holds no colon
 - [Phase 02]: board_edit sends base_rev 0 when absent: the parser requires base_rev for ops on existing items and adds are never stale
 - [Phase 02]: after_write runs once after a changed write; a listener fault is logged and the applied result still returns (Phase 3 broadcast seam)
-- [Phase 02]: 02-05: list call rate is 5 of 5 with the real model; own-job run made 0 todo_list calls, so success criterion 4 fails its second rule. No Hermes setting changed; one cost question about tools.tool_search.enabled off is in the 02-05 SUMMARY. — Plan rule: a miss on either half of criterion 4 is a measurement, recorded with one cost question for Theo.
-- [Phase 02]: 02-05: success criterion 5 live half is met (remove, uncheck, unclear, bulk, reword of Theo's text, finish all pass). Ten test boards remain in the real data.db. — The plan allows no data.db write beyond the reword seed.
+- [Phase 02]: 02-05: list call rate is 5 of 5 with the real model; own-job run made 0 todo_list calls, so success criterion 4 fails its second rule. No Hermes setting changed; one cost question about tools.tool_search.enabled off is in the 02-05 SUMMARY. - Plan rule: a miss on either half of criterion 4 is a measurement, recorded with one cost question for Theo.
+- [Phase 02]: 02-05: success criterion 5 live half is met (remove, uncheck, unclear, bulk, reword of Theo's text, finish all pass). Ten test boards remain in the real data.db. - The plan allows no data.db write beyond the reword seed.
 - [Phase 02]: A Desktop backend started before a plugin enable keeps the old plugin set until Desktop is reopened; a session created before the plugin loaded keeps its old system prompt, so the prompt section reaches only sessions created after the backend has the plugin (Phase 7 rollout).
 - [Phase 03]: 03-01: nudge line is static text with the single digit 3; the board block escapes < in item lines and caps item lines at 2000 characters
 - [Phase 03]: 03-02: GET /board, GET /boards and POST /board/edit ship in plugin_api.py; every edit outcome is HTTP 200 with ok true or false, transport faults keep 4xx; EditBody forbids extra fields so confirmed returns 422 (D-24)
@@ -186,8 +188,8 @@ Recent decisions affecting current work:
 - [Phase 05]: 05-01: journal gap rule is count < JOURNAL_KEEP or oldest_rev <= agent_seen_rev
 - [Phase 05]: 05-01: nudge.py deleted; NUDGE_LINE and its tests stay until the own-plan gate result is known
 - [Phase 05]: 05-01: an uncovered journal gap gives the pointer line even with no visible Theo row
-- [Phase 05]: 05-02: three arms run in twin test homes built from one allowlisted config, so quiet minus bare is the plugin alone; no secret file is used — The model provider reads the Claude Code store outside HERMES_HOME. The MCP servers, memory prefetch, skills and SOUL.md of the real home would otherwise add to the difference.
-- [Phase 05]: 05-02: the optional reminder split is built now in delta_live.py — D-36 names the one reminder line as its fallback and the own-plan gate in 05-05 may need it. Plan 05-07 then needs no tool change in a live plan.
+- [Phase 05]: 05-02: three arms run in twin test homes built from one allowlisted config, so quiet minus bare is the plugin alone; no secret file is used - The model provider reads the Claude Code store outside HERMES_HOME. The MCP servers, memory prefetch, skills and SOUL.md of the real home would otherwise add to the difference.
+- [Phase 05]: 05-02: the optional reminder split is built now in delta_live.py - D-36 names the one reminder line as its fallback and the own-plan gate in 05-05 may need it. Plan 05-07 then needs no tool change in a live plan.
 - [Phase 05]: Plan 05-03: board_read and a stale or not-found reply mark the board seen (they carry the whole board); an applied board_edit marks seen only through the plan 05-01 conditional advance; a delegate never marks seen.
 - [Phase 05]: 05-04: a missing or non-string reason on on_session_delete removes nothing; alias rows go by session id or root id, a board only by exact root id
 - [Phase 05]: 05-04: the contract snippet deletes a chain with include_compression_chain=True (the dashboard and Desktop path); plain delete_session removes only the tip row
@@ -246,7 +248,7 @@ Items acknowledged and deferred at milestone close, most recent first:
 ## Session Continuity
 
 Last session: 2026-11-27T04:16:15.117Z
-Stopped at: Completed 08-06-PLAN.md
+Stopped at: Phase 08 complete, ready to plan Phase 9
 Resume file: None
 
 ## Operator Next Steps
