@@ -1,10 +1,10 @@
-"""Contract tests against the real Hermes checkout. They need `HERMES_AGENT_REPO` (marker hermes)."""
+"""Contract tests on the installed Hermes and on two Hermes release trees (marker hermes)."""
 
 from __future__ import annotations
 
 import dataclasses
 import json
-import os
+import shutil
 import sqlite3
 import subprocess
 import sys
@@ -14,30 +14,64 @@ from pathlib import Path
 from typing import Any
 
 import pytest
-from conftest import HERMES_AGENT_REPO
 from fakes import SEVEN_ROW_FIXTURE, TITLE_FIXTURE, FakeSessionReader
+from hermes_runtime import Runtime, python_command, snippet_env
+from hermes_tree import SESSION_DB_TAG, STORAGE_TAG, extract_tree
 from session_tasks import paths
 
 pytestmark = pytest.mark.hermes
 
-GATEWAY_PYTHON = HERMES_AGENT_REPO / "venv" / "bin" / "python"
 SNIPPET = Path(__file__).resolve().parent / "hermes_contract_snippet.py"
 PLUGIN_DIR = Path(__file__).resolve().parents[1] / "plugin"
 MISSING = "missing"
 PRAGMAS = ("journal_mode", "foreign_keys", "busy_timeout")
 
 
+INSTALLED = "installed"
+
+
+@dataclasses.dataclass(frozen=True)
+class ContractTree:
+    """A Hermes tree that the snippet runs on, and the reader kinds it may report."""
+
+    label: str
+    path: Path
+    kinds: frozenset[str]
+
+
 @pytest.fixture
-def hermes_checkout(monkeypatch: pytest.MonkeyPatch) -> Iterator[Path]:
+def hermes_checkout(monkeypatch: pytest.MonkeyPatch, installed_hermes: Runtime) -> Iterator[Path]:
     """Put the checkout on sys.path for one test. Remove every module the test imported."""
     known = set(sys.modules)
     monkeypatch.setattr(sys, "dont_write_bytecode", True)
-    monkeypatch.syspath_prepend(str(HERMES_AGENT_REPO))
+    monkeypatch.syspath_prepend(str(installed_hermes.checkout))
     try:
-        yield HERMES_AGENT_REPO
+        yield installed_hermes.checkout
     finally:
         for name in set(sys.modules) - known:
             del sys.modules[name]
+
+
+@pytest.fixture(
+    scope="module", params=[INSTALLED, SESSION_DB_TAG, STORAGE_TAG], ids=lambda label: label
+)
+def contract_tree(
+    request: pytest.FixtureRequest,
+    installed_hermes: Runtime,
+    tmp_path_factory: pytest.TempPathFactory,
+) -> Iterator[ContractTree]:
+    """The installed checkout, or one release tree extracted into a tmp folder."""
+    label: str = request.param
+    if label == INSTALLED:
+        yield ContractTree(label, installed_hermes.checkout, frozenset({"session_db", "storage"}))
+        return
+    folder = tmp_path_factory.mktemp(f"hermes-{label}")
+    try:
+        extract_tree(installed_hermes.checkout, label, folder)
+        kind = "session_db" if label == SESSION_DB_TAG else "storage"
+        yield ContractTree(label, folder, frozenset({kind}))
+    finally:
+        shutil.rmtree(folder, ignore_errors=True)
 
 
 def pragma_values(conn: sqlite3.Connection, names: tuple[str, ...] = PRAGMAS) -> dict[str, Any]:
@@ -96,31 +130,19 @@ def test_connect_path_twin_reports_the_same_pragmas_as_plugin_db(
         assert pragma_values(twin) == pragma_values(real)
 
 
-def run_snippet(tmp_path: Path, hermes_home: Path) -> dict[str, Any]:
-    """Run the snippet under the gateway venv Python on the combined fixture."""
-    if not GATEWAY_PYTHON.exists():
-        pytest.skip(f"gateway venv python not found at {GATEWAY_PYTHON}")
+def run_snippet(tmp_path: Path, hermes_home: Path, runtime: Runtime, tree: Path) -> dict[str, Any]:
+    """Run the snippet under the installed Hermes Python on the combined fixture and one tree."""
     fixture_json = tmp_path / "fixture.json"
     specs = {**SEVEN_ROW_FIXTURE, **TITLE_FIXTURE}
     fixture = {sid: dataclasses.asdict(spec) for sid, spec in specs.items()}
     fixture_json.write_text(json.dumps(fixture), encoding="utf-8")
-    env = {
-        **os.environ,
-        "HERMES_HOME": str(hermes_home),
-        "PYTEST_CURRENT_TEST": "contract",
-        "PYTHONDONTWRITEBYTECODE": "1",
-    }
+    env = {**snippet_env(hermes_home), "PYTEST_CURRENT_TEST": "contract"}
 
     done = subprocess.run(
-        [
-            str(GATEWAY_PYTHON),
-            "-I",
-            str(SNIPPET),
-            str(PLUGIN_DIR),
-            str(HERMES_AGENT_REPO),
-            str(fixture_json),
-        ],
-        cwd=HERMES_AGENT_REPO,
+        python_command(
+            runtime, str(SNIPPET), str(PLUGIN_DIR), str(tree), str(fixture_json), tree=tree
+        ),
+        cwd=tmp_path,
         env=env,
         capture_output=True,
         text=True,
@@ -132,9 +154,9 @@ def run_snippet(tmp_path: Path, hermes_home: Path) -> dict[str, Any]:
 
 
 def test_fake_reader_and_resolver_match_the_real_session_db(
-    tmp_path: Path, hermes_home: Path
+    tmp_path: Path, hermes_home: Path, contract_tree: ContractTree, installed_hermes: Runtime
 ) -> None:
-    real = run_snippet(tmp_path, hermes_home)
+    real = run_snippet(tmp_path, hermes_home, installed_hermes, contract_tree.path)
     fake = FakeSessionReader(SEVEN_ROW_FIXTURE)
     for session_id in [*SEVEN_ROW_FIXTURE, MISSING]:
         assert real["fork"][session_id] == fake.is_explicit_fork_child(session_id), session_id
@@ -158,9 +180,9 @@ def test_fake_reader_and_resolver_match_the_real_session_db(
 
 
 def test_fake_reader_titles_and_messages_match_the_real_session_db(
-    tmp_path: Path, hermes_home: Path
+    tmp_path: Path, hermes_home: Path, contract_tree: ContractTree, installed_hermes: Runtime
 ) -> None:
-    real = run_snippet(tmp_path, hermes_home)
+    real = run_snippet(tmp_path, hermes_home, installed_hermes, contract_tree.path)
 
     fake = FakeSessionReader({**SEVEN_ROW_FIXTURE, **TITLE_FIXTURE})
     for session_id in [*TITLE_FIXTURE, MISSING]:
