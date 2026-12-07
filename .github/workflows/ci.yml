@@ -9,8 +9,9 @@ permissions:
 
 jobs:
   check:
-    runs-on: ubuntu-latest
-    timeout-minutes: 25
+    # CI job: runs on the self-hosted donmor-ci runner; the org variable falls back to a hosted runner on failover.
+    runs-on: ${{ vars.CI_RUNNER || 'ubuntu-latest' }}
+    timeout-minutes: ${{ vars.CI_RUNNER == 'donmor-ci' && 40 || 25 }}
     env:
       # A missing path makes the hermes-marked tests skip on the runner.
       HERMES_AGENT_REPO: /nonexistent/hermes-agent
