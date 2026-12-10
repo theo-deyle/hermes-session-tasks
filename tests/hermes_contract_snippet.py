@@ -1,15 +1,17 @@
-"""Script run by the gateway venv Python against a temporary HERMES_HOME. It prints one JSON object.
+"""Script run by the installed Hermes Python against a temporary HERMES_HOME. It prints one JSON object.
 
-Arguments: plugin dir, Hermes checkout dir, fixture JSON path. The fixture JSON maps a
+Arguments: plugin dir, Hermes tree dir, fixture JSON path. The tree is the installed checkout or
+one release tree. The fixture JSON maps a
 session id to `parent`, `end_reason`, `model_config`, `source`, `title` and `messages`
 (a list of `[role, content]` pairs). This script is not a
-pytest module: the gateway venv has no pytest. It never touches the real Hermes home,
+pytest module: the Hermes Python has no pytest. It never touches the real Hermes home,
 because the caller sets HERMES_HOME to a temporary directory.
 """
 
 from __future__ import annotations
 
 import hashlib
+import inspect
 import json
 import sqlite3
 import sys
@@ -17,8 +19,8 @@ from pathlib import Path
 from typing import Any
 
 sys.dont_write_bytecode = True
-PLUGIN_DIR, CHECKOUT_DIR, FIXTURE_PATH = sys.argv[1:4]
-sys.path.insert(0, CHECKOUT_DIR)
+PLUGIN_DIR, TREE_DIR, FIXTURE_PATH = sys.argv[1:4]
+sys.path.insert(0, TREE_DIR)
 sys.path.insert(0, PLUGIN_DIR)
 
 from hermes_constants import get_hermes_home  # pyright: ignore[reportMissingImports]  # noqa: E402
@@ -30,6 +32,7 @@ from session_tasks.store import BoardStore  # noqa: E402
 from session_tasks.titles import TitleLookup  # noqa: E402
 
 MISSING = "missing"
+READER_KINDS = {"SessionDB": "session_db", "_StoreReader": "storage"}
 
 
 def state_db_digest(home: Path) -> str:
@@ -84,15 +87,18 @@ def create_sessions(fixture: dict[str, dict[str, Any]]) -> None:
         db.close()
 
 
-def read_real(ids: list[str]) -> tuple[dict[str, Any], dict[str, bool], dict[str, list[str]]]:
+def read_real(
+    ids: list[str],
+) -> tuple[dict[str, Any], dict[str, bool], dict[str, list[str]], str]:
     reader = session_reader.open_session_reader()
+    kind = READER_KINDS.get(type(reader).__name__, type(reader).__name__)
     try:
         sessions = {sid: reader.get_session(sid) for sid in ids}
         fork = {sid: reader.is_explicit_fork_child(sid) for sid in ids}
         lineage = {sid: reader.get_compression_lineage(sid) for sid in ids}
     finally:
         reader.close()
-    return sessions, fork, lineage
+    return sessions, fork, lineage, kind
 
 
 def read_titles(ids: list[str]) -> tuple[dict[str, Any], dict[str, Any]]:
@@ -121,7 +127,7 @@ def main() -> None:
     for session_id in ids:
         found = resolver.resolve(session_id)
         resolutions[session_id] = [found.root_id, found.kind, found.forked_from]
-    sessions, fork, lineage = read_real(ids)
+    sessions, fork, lineage, reader_kind = read_real(ids)
     real_titles, real_messages = read_titles(ids)
     titles = TitleLookup(session_reader.open_session_reader).titles(ids)
     after = state_db_digest(home)
@@ -141,6 +147,8 @@ def main() -> None:
         "state_db_unchanged": before == after,
         "branch_texts": [item.text for item in store.get_board("br").items],
         "plugin_db_path": plugin_db_path,
+        "reader_kind": reader_kind,
+        "hermes_state_file": str(Path(inspect.getfile(sys.modules["hermes_state"])).resolve()),
     }
     print(json.dumps(result, default=str))
 

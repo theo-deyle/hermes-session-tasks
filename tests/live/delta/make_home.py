@@ -1,4 +1,4 @@
-"""Build a test Hermes home for the live checks. Run it with the gateway venv Python (PyYAML).
+"""Build a test Hermes home for the live checks. Run it with the installed Hermes Python (hermes_yaml).
 
 The test home takes an allowlist of keys from the real config.yaml. Every messaging platform and
 every listener is off, memory is off, and only the model provider plugin runs, plus the board
@@ -136,7 +136,7 @@ def _parse() -> argparse.Namespace:
 
 
 def _write(out: Path, config: dict[str, object], links: dict[str, Path]) -> None:
-    import yaml  # pyright: ignore[reportMissingModuleSource]
+    import hermes_yaml  # pyright: ignore[reportMissingImports]
 
     out.mkdir(parents=True, exist_ok=True)
     out.chmod(0o700)
@@ -144,18 +144,18 @@ def _write(out: Path, config: dict[str, object], links: dict[str, Path]) -> None
     plugins.mkdir()
     descriptor = os.open(out / "config.yaml", os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
     with os.fdopen(descriptor, "w", encoding="utf-8") as handle:
-        handle.write(yaml.safe_dump(config, sort_keys=False))
+        handle.write(hermes_yaml.safe_dump(config, sort_keys=False))
     for name, target in links.items():
         (plugins / name).symlink_to(target, target_is_directory=True)
 
 
 def _build(args: argparse.Namespace) -> dict[str, object]:
-    import yaml  # pyright: ignore[reportMissingModuleSource]
+    import hermes_yaml  # pyright: ignore[reportMissingImports]
 
     source_path = Path(args.source).expanduser().resolve()
     out = Path(args.out).expanduser().resolve()
     _check_out(out, source_path.parent)
-    loaded = yaml.safe_load(source_path.read_text(encoding="utf-8"))
+    loaded = hermes_yaml.safe_load(source_path.read_text(encoding="utf-8"))
     if not isinstance(loaded, Mapping):
         raise Refused("the source config is not a mapping")
     provider = _provider(loaded)

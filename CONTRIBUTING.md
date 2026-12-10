@@ -6,7 +6,8 @@ This file holds the dev setup and the fallback pane install. The user pages are 
 
 1. Run `uv sync` from the repo root.
 2. Run `./scripts/check.sh`. It runs the pin check, ruff, the format check, pyright and pytest on Python 3.11 and on Python 3.14. The 3.11 run holds a coverage gate of 80 percent.
-3. Run `HERMES_AGENT_REPO=/nonexistent/hermes-agent ./scripts/check.sh` to run the suite the way CI does. The tests marked `hermes` then skip.
+3. Run `HERMES_BIN=/nonexistent/hermes ./scripts/check.sh` to run the suite the way CI does. The tests marked `hermes` then skip.
+4. The tests find the installed Hermes with `hermes --print-runtime-command`. To test against another Hermes, set `HERMES_BIN` to the path of its `hermes` launcher.
 
 ## Link the plugin on devpc
 

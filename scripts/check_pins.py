@@ -1,4 +1,4 @@
-"""Pin gate: compare the dev-group pins with uv.lock, the gateway venv and the Hermes pins.
+"""Pin gate: compare the dev-group pins with uv.lock, the installed Hermes packages and the Hermes tool pins.
 
 Run it before the first `uv sync` and in every check.sh run. It uses the standard
 library only, so it runs without the project environment.
@@ -6,19 +6,21 @@ library only, so it runs without the project environment.
 
 from __future__ import annotations
 
-import json
-import os
 import re
-import subprocess
 import sys
 import tomllib
+from collections.abc import Mapping
 from pathlib import Path
+
+# check.sh runs this file under `python -I`, so its own folder is not on sys.path.
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+import hermes_runtime  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 REGISTRY = "https://pypi.org/simple"
-GATEWAY_PACKAGES = ("fastapi", "starlette", "pydantic", "httpx")
+RUNTIME_PACKAGES = ("fastapi", "starlette", "pydantic", "httpx")
 HERMES_PINNED_TOOLS = ("pytest", "ruff")
-PIP_TIMEOUT_SECONDS = 60
 
 
 def normalize(name: str) -> str:
@@ -61,38 +63,13 @@ def compare_lock(pins: dict[str, str], locked: dict[str, str]) -> list[str]:
     return findings
 
 
-def hermes_repo() -> Path:
-    default = Path.home() / ".hermes" / "hermes-agent"
-    return Path(os.environ.get("HERMES_AGENT_REPO", str(default))).expanduser()
-
-
-def gateway_versions(repo: Path) -> tuple[dict[str, str] | None, str]:
-    """Return ({package: version}, reason). The dict is None when the venv cannot be read."""
-    python = repo / "venv" / "bin" / "python"
-    if not python.is_file():
-        return None, f"gateway venv python not found at {python}"
-    try:
-        result = subprocess.run(
-            [str(python), "-m", "pip", "list", "--format", "json"],
-            capture_output=True,
-            text=True,
-            timeout=PIP_TIMEOUT_SECONDS,
-            check=False,
-        )
-    except subprocess.TimeoutExpired:
-        return None, "gateway pip list timed out"
-    if result.returncode != 0:
-        return None, f"gateway pip list exited {result.returncode}"
-    rows = json.loads(result.stdout)
-    return {normalize(row["name"]): row["version"] for row in rows}, ""
-
-
-def compare_gateway(pins: dict[str, str], gateway: dict[str, str]) -> list[str]:
+def compare_runtime(pins: dict[str, str], installed: dict[str, str]) -> list[str]:
     findings: list[str] = []
-    for name in GATEWAY_PACKAGES:
-        if gateway.get(name) != pins.get(name):
+    for name in RUNTIME_PACKAGES:
+        if installed.get(name) != pins.get(name):
             findings.append(
-                f"gateway: {name} pin {pins.get(name)} but gateway has {gateway.get(name)}"
+                f"hermes runtime: {name} pin {pins.get(name)}"
+                f" but the installed Hermes has {installed.get(name)}"
             )
     return findings
 
@@ -108,25 +85,34 @@ def compare_hermes_pins(pins: dict[str, str], hermes_pyproject: Path) -> list[st
     return findings
 
 
-def main() -> int:
-    pins = read_dev_pins(ROOT / "pyproject.toml")
-    lock_path = ROOT / "uv.lock"
+def runtime_findings(pins: dict[str, str], env: Mapping[str, str] | None) -> list[str]:
+    """Compare the pins with the installed Hermes. Skip only when no launcher exists."""
+    launcher = hermes_runtime.find_launcher(env)
+    if launcher is None:
+        print("skip: no hermes launcher (PATH or HERMES_BIN)")
+        return []
+    try:
+        runtime = hermes_runtime.resolve(launcher, env)
+    except hermes_runtime.HermesRuntimeError as error:
+        return [str(error)]
+    installed = {
+        normalize(name): version
+        for name, version in hermes_runtime.package_versions(runtime.site_packages).items()
+    }
+    findings = compare_runtime(pins, installed)
+    findings.extend(compare_hermes_pins(pins, runtime.checkout / "pyproject.toml"))
+    return findings
+
+
+def main(root: Path = ROOT, env: Mapping[str, str] | None = None) -> int:
+    pins = read_dev_pins(root / "pyproject.toml")
+    lock_path = root / "uv.lock"
     if not lock_path.is_file():
         print("lock: uv.lock is missing; run `uv lock` first")
         return 1
     locked, findings = read_lock(lock_path)
     findings.extend(compare_lock(pins, locked))
-
-    repo = hermes_repo()
-    if not (repo / "pyproject.toml").is_file():
-        print(f"skip: hermes checkout not found at {repo}")
-    else:
-        gateway, reason = gateway_versions(repo)
-        if gateway is None:
-            print(f"skip: {reason}")
-        else:
-            findings.extend(compare_gateway(pins, gateway))
-        findings.extend(compare_hermes_pins(pins, repo / "pyproject.toml"))
+    findings.extend(runtime_findings(pins, env))
 
     for finding in findings:
         print(finding)

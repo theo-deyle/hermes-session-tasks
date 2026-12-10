@@ -1,48 +1,28 @@
 {
   "contract": "1.0.0",
   "flavor": "core",
-  "milestone": null,
+  "milestone": "v1.1",
   "phases": [
     {
-      "number": "1",
-      "name": "Core, storage and session identity",
+      "number": "8",
+      "name": "Test setup for the newer Hermes",
       "status": "complete"
     },
     {
-      "number": "2",
-      "name": "Agent tools and skill",
-      "status": "complete"
+      "number": "9",
+      "name": "Item states",
+      "status": "pending"
     },
     {
-      "number": "3",
-      "name": "REST router and client install spike",
-      "status": "complete"
-    },
-    {
-      "number": "4",
-      "name": "Pane",
-      "status": "complete"
-    },
-    {
-      "number": "5",
-      "name": "Agent sees Theo's edits",
-      "status": "complete"
-    },
-    {
-      "number": "6",
-      "name": "Cross-session boards",
-      "status": "complete"
-    },
-    {
-      "number": "7",
-      "name": "Deploy and hardening",
-      "status": "in_progress"
+      "number": "10",
+      "name": "Master list and shared items",
+      "status": "pending"
     }
   ],
   "next": {
     "command": "/gsd-progress --next",
-    "label": "Advance to the next step",
-    "reason": "Phase 7 of 7 · 86% · executing"
+    "label": "Advance to the next step (plan phase 9)",
+    "reason": "Phase 2 of 3 — needs a plan"
   },
-  "updated_at": "2026-11-03T17:15:12.584Z"
+  "updated_at": "2026-11-27T04:52:17.864Z"
 }

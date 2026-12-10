@@ -1,43 +1,44 @@
 ---
 gsd_state_version: "1.0"
-current_phase: 07
-current_phase_name: Deploy and hardening
-status: phase_complete
-stopped_at: Completed 07-09-PLAN.md
-last_updated: "2026-11-23T13:41:06.386Z"
+milestone: v1.1
+current_phase: 9
+status: planning
+stopped_at: Phase 08 complete, ready to plan Phase 9
+last_updated: "2026-12-10T17:19:39.633Z"
 last_activity: 2026-11-26
-last_activity_desc: 07-09 complete (Mac and both Windows PCs done, reported by Theo)
-state_head: f15f5c8d2518be107413c2f8134dc8dec39ff883
+last_activity_desc: Phase 08 complete, transitioned to Phase 9
+state_head: f3b4a87c979858bde83a4728c8fe8ecb8aa42aa8
 progress:
-  total_phases: 7
-  completed_phases: 7
-  total_plans: 62
-  completed_plans: 62
-  percent: 100
+  total_phases: 3
+  completed_phases: 1
+  total_plans: 6
+  completed_plans: 6
+  percent: 33
+milestone_name: Task states and shared tasks
+current_phase_name: Item states
 ---
 
 # Project State
 
 ## Project Reference
 
-See: .planning/PROJECT.md (updated 2026-11-02)
+See: .planning/PROJECT.md (updated 2026-11-26)
 
 **Core value:** Items the agent lists for Theo stay visible and editable in the pane for the whole session, so Theo never scrolls up or asks the agent to repeat itself.
-**Current focus:** Phase 07 — Deploy and hardening
+**Current focus:** Phase 9 - Item states
 
 ## Current Position
 
-Phase: 07 (Deploy and hardening) — EXECUTING
-Plan: 9 of 9
-Status: Phase complete
-Last activity: 2026-11-26 - plan 07-09 complete, phase 7 complete
+Phase: 9 - Item states
+Plan: Not started
+Status: Ready to plan
+Last activity: 2026-12-10 - Completed quick task 261210-gud: Dock the session tasks pane under the Desktop Overview pane
 
-Progress: [██████████] 100%
 
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 53
+- Total plans completed: 59
 - Average duration: - min
 - Total execution time: 0.0 hours
 
@@ -51,6 +52,7 @@ Progress: [██████████] 100%
 | 05 | 7 | - | - |
 | 3 | 12 | - | - |
 | 6 | 12 | - | - |
+| 08 | 6 | - | - |
 
 **Recent Trend:**
 - Last 5 plans: none yet
@@ -110,6 +112,12 @@ Progress: [██████████] 100%
 | Phase 07 P04 | 30 min | 2 tasks | 4 files |
 | Phase 07 P05 | 40 min | 3 tasks | 12 files |
 | Phase 07 P07 | n/a | 3 tasks | 1 files |
+| Phase 08 P01 | 7 min | 3 tasks | 6 files |
+| Phase 08 P02 | 25 min | 2 tasks | 5 files |
+| Phase 08 P03 | 12 min | 2 tasks | 4 files |
+| Phase 08 P04 | 7 min | 2 tasks | 5 files |
+| Phase 08 P05 | 15 min | 2 tasks | 6 files |
+| Phase 08 P06 | 14 min | 2 tasks | 8 files |
 
 ## Accumulated Context
 
@@ -147,8 +155,8 @@ Recent decisions affecting current work:
 - [Phase 02]: Prompt section is one static 736 character str; skill description holds no colon
 - [Phase 02]: board_edit sends base_rev 0 when absent: the parser requires base_rev for ops on existing items and adds are never stale
 - [Phase 02]: after_write runs once after a changed write; a listener fault is logged and the applied result still returns (Phase 3 broadcast seam)
-- [Phase 02]: 02-05: list call rate is 5 of 5 with the real model; own-job run made 0 todo_list calls, so success criterion 4 fails its second rule. No Hermes setting changed; one cost question about tools.tool_search.enabled off is in the 02-05 SUMMARY. — Plan rule: a miss on either half of criterion 4 is a measurement, recorded with one cost question for Theo.
-- [Phase 02]: 02-05: success criterion 5 live half is met (remove, uncheck, unclear, bulk, reword of Theo's text, finish all pass). Ten test boards remain in the real data.db. — The plan allows no data.db write beyond the reword seed.
+- [Phase 02]: 02-05: list call rate is 5 of 5 with the real model; own-job run made 0 todo_list calls, so success criterion 4 fails its second rule. No Hermes setting changed; one cost question about tools.tool_search.enabled off is in the 02-05 SUMMARY. - Plan rule: a miss on either half of criterion 4 is a measurement, recorded with one cost question for Theo.
+- [Phase 02]: 02-05: success criterion 5 live half is met (remove, uncheck, unclear, bulk, reword of Theo's text, finish all pass). Ten test boards remain in the real data.db. - The plan allows no data.db write beyond the reword seed.
 - [Phase 02]: A Desktop backend started before a plugin enable keeps the old plugin set until Desktop is reopened; a session created before the plugin loaded keeps its old system prompt, so the prompt section reaches only sessions created after the backend has the plugin (Phase 7 rollout).
 - [Phase 03]: 03-01: nudge line is static text with the single digit 3; the board block escapes < in item lines and caps item lines at 2000 characters
 - [Phase 03]: 03-02: GET /board, GET /boards and POST /board/edit ship in plugin_api.py; every edit outcome is HTTP 200 with ok true or false, transport faults keep 4xx; EditBody forbids extra fields so confirmed returns 422 (D-24)
@@ -180,8 +188,8 @@ Recent decisions affecting current work:
 - [Phase 05]: 05-01: journal gap rule is count < JOURNAL_KEEP or oldest_rev <= agent_seen_rev
 - [Phase 05]: 05-01: nudge.py deleted; NUDGE_LINE and its tests stay until the own-plan gate result is known
 - [Phase 05]: 05-01: an uncovered journal gap gives the pointer line even with no visible Theo row
-- [Phase 05]: 05-02: three arms run in twin test homes built from one allowlisted config, so quiet minus bare is the plugin alone; no secret file is used — The model provider reads the Claude Code store outside HERMES_HOME. The MCP servers, memory prefetch, skills and SOUL.md of the real home would otherwise add to the difference.
-- [Phase 05]: 05-02: the optional reminder split is built now in delta_live.py — D-36 names the one reminder line as its fallback and the own-plan gate in 05-05 may need it. Plan 05-07 then needs no tool change in a live plan.
+- [Phase 05]: 05-02: three arms run in twin test homes built from one allowlisted config, so quiet minus bare is the plugin alone; no secret file is used - The model provider reads the Claude Code store outside HERMES_HOME. The MCP servers, memory prefetch, skills and SOUL.md of the real home would otherwise add to the difference.
+- [Phase 05]: 05-02: the optional reminder split is built now in delta_live.py - D-36 names the one reminder line as its fallback and the own-plan gate in 05-05 may need it. Plan 05-07 then needs no tool change in a live plan.
 - [Phase 05]: Plan 05-03: board_read and a stale or not-found reply mark the board seen (they carry the whole board); an applied board_edit marks seen only through the plan 05-01 conditional advance; a delegate never marks seen.
 - [Phase 05]: 05-04: a missing or non-string reason on on_session_delete removes nothing; alias rows go by session id or root id, a board only by exact root id
 - [Phase 05]: 05-04: the contract snippet deletes a chain with include_compression_chain=True (the dashboard and Desktop path); plain delete_session removes only the tip row
@@ -200,6 +208,17 @@ Recent decisions affecting current work:
 - [Phase 07]: 07-03: scan counts whole words only; credential hits sum matching diff lines over ten classes; check.sh pytest bound raised to 900 s
 - [Phase 07]: 07-04: SESSION_ID_MAX has one literal home in copy_args.py; plugin_api.py reads it through core_module at import, and a layout test fails on a second literal
 - [Phase 07]: 07-05: back() sets the focus flag only when a board is under view, so a picked-focused-board call to back() never leaves a stale flag that steals focus later.
+- [Phase 08]: A hermes test skips only when no hermes launcher exists. A failed lookup with a launcher present gives a test error.
+- [Phase 08]: The resolver runs the launcher with no HERMES_HOME and HERMES_DISABLE_LAZY_INSTALLS=1. A test compares the real dependency store around one run.
+- [Phase 08]: Pin gate skips only when no hermes launcher exists; a broken lookup fails with a hermes runtime line and exit 1
+- [Phase 08]: Dev pins follow the installed Hermes: starlette 1.9.0, pydantic 2.14.1, ruff 0.15.22; LOCK_SNAPSHOT guards the seven shared packages on every runner
+- [Phase 08]: The two tag names live in tests/hermes_tree.py only; the installed tree may report either reader kind, so a later hermes update keeps the contract test valid
+- [Phase 08]: Plan 08-05: the live delta and cross tools take the Hermes modules from python_command and insert a checkout only with --checkout; make_home.py uses hermes_yaml.
+- [Phase 08]: CI skips the hermes tests through HERMES_BIN=/nonexistent/hermes; a static scan test forbids fixed Hermes paths in tests, scripts, ci.yml and CONTRIBUTING.md.
+- [Phase 08]: Plugin docs that say v0.24 stay unchanged in phase 8; a todo carries the v0.23.3 fix to the next plugin release.
+- [Phase 08]: The tests and the pin check find the installed Hermes through `hermes --print-runtime-command`; with no launcher they skip, and CI sets `HERMES_BIN=/nonexistent/hermes`
+- [Phase 08]: The dev pins repeat the installed Hermes versions (starlette 1.9.0, pydantic 2.14.1, ruff 0.15.22); a test compares the locked hashes with the Hermes lock
+- [Phase 08]: The session reader contract runs on the v0.23.2 tree (`session_db`) and the v0.23.4 tree (`storage`), taken from the git data of the installed checkout
 
 ### Pending Todos
 
@@ -207,9 +226,11 @@ Recent decisions affecting current work:
 - Reorder in the pane and in the agent tools is v2 (BORD-01). PROJECT.md still lists a reorder tool under "Pieces to build".
 - Master list and tasks shared across sessions (later milestone): `.planning/todos/pending/2026-11-13-master-list-and-tasks-shared-across-sessions.md`.
 - Configurable checkbox states and workflow (later milestone): `.planning/todos/pending/2026-11-13-configurable-checkbox-states-and-workflow.md`.
+- Plugin docs still name Hermes v0.24 for the storage interface; the fact is v0.23.3: `.planning/todos/pending/2026-11-26-storage-interface-version-in-plugin-docs.md`.
 
 ### Blockers/Concerns
 
+- [Phase 8] With no `hermes` launcher, or a mistyped `HERMES_BIN`, the Hermes tests and the pin check skip with a green result (review WR-02, by design for CI). On devpc the phase check requires 0 skipped.
 - The devpc symlink delivers the Python half only. `desktop/plugin.js` must reach the Mac and the Windows PC by script. Phase 3 proves this path.
 - The agent may never call the board tools if Hermes defers plugin tools behind a search step. Phase 2 measures the call rate.
 - Event delivery over SSH to the Windows client was never tested. Polling covers it. Phase 3 proves it.
@@ -220,11 +241,7 @@ Recent decisions affecting current work:
 
 | # | Description | Date | Commit | Directory |
 |---|-------------|------|--------|-----------|
-| 261031-lbp | Ask rule: the agent asks only on its own initiative; Theo's explicit instruction is the permission | 2026-10-31 | aff0e66 | [261031-lbp-ask-rule-the-agent-asks-only-on-its-own-](./quick/261031-lbp-ask-rule-the-agent-asks-only-on-its-own-/) |
-| 261031-uzq | Board holds the agent's own plan too: the agent writes its steps to the board and checks them off | 2026-10-31 | fbb003e | [261031-uzq-board-holds-the-agent-s-own-plan-too-the](./quick/261031-uzq-board-holds-the-agent-s-own-plan-too-the/) |
-| 261123-b4n | Status bar button and palette command that bring the Session tasks pane into view | 2026-11-23 | 71820aa | [261123-b4n-status-bar-button-and-palette-command-th](./quick/261123-b4n-status-bar-button-and-palette-command-th/) |
-| 261123-c04 | Cap the Session tasks pane width so it never takes the leftover space | 2026-11-23 | f15f5c8 | [261123-c04-cap-the-session-tasks-pane-width-so-it-n](./quick/261123-c04-cap-the-session-tasks-pane-width-so-it-n/) |
-| 261126-n7k | Show the item number beside each item in the Session tasks pane | 2026-11-26 | 44751dc | [261126-n7k-show-the-item-number-beside-each-item-in](./quick/261126-n7k-show-the-item-number-beside-each-item-in/) |
+| 261210-gud | Dock the session tasks pane under the Desktop Overview pane | 2026-12-10 | f3b4a87 | [261210-gud-dock-the-session-tasks-pane-under-the-de](./quick/261210-gud-dock-the-session-tasks-pane-under-the-de/) |
 
 ## Deferred Items
 
@@ -236,6 +253,10 @@ Items acknowledged and deferred at milestone close, most recent first:
 
 ## Session Continuity
 
-Last session: 2026-11-03T19:30:36.337Z
-Stopped at: Completed 07-07-PLAN.md
+Last session: 2026-11-27T04:16:15.117Z
+Stopped at: Phase 08 complete, ready to plan Phase 9
 Resume file: None
+
+## Operator Next Steps
+
+- Discuss Phase 9 (Item states) with /gsd-discuss-phase 9

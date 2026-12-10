@@ -1,9 +1,11 @@
 """The live stand-in for Theo's pane write.
 
-It runs under the gateway venv Python, because the plugin reads Hermes storage and the session
-reader. It writes only the one session it is given, through the same `BoardApi.edit` the pane
-route uses, and it uses the active HERMES_HOME. The publisher is a no-op: the real one imports
-the gateway server stack, and a scripted edit needs no Desktop push.
+It runs under the installed Hermes Python through scripts/hermes_runtime.py python_command,
+because the plugin reads Hermes storage and the session reader. python_command puts the Hermes
+checkout on sys.path. `--checkout DIR` puts DIR in front of it.
+It writes only the one session it is given, through the same `BoardApi.edit` the pane route
+uses, and it uses the active HERMES_HOME. The publisher is a no-op: the real one imports the
+gateway server stack, and a scripted edit needs no Desktop push.
 
 usage: theo_edit.py --session ID --ops JSON [--checkout DIR]
 Prints one JSON line. Exit 0 when the edit applied, 1 when it did not, 2 on a usage or read error.
@@ -13,21 +15,16 @@ from __future__ import annotations
 
 import argparse
 import json
-import os
 import sys
 from pathlib import Path
 
 sys.dont_write_bytecode = True
 PLUGIN_DIR = Path(__file__).resolve().parents[3] / "plugin"
-DEFAULT_CHECKOUT = Path.home() / ".hermes" / "hermes-agent"
 USAGE_ERROR = 2
 
 
-def _checkout(argument: str | None) -> Path:
-    if argument:
-        return Path(argument).expanduser()
-    configured = os.environ.get("HERMES_AGENT_REPO")
-    return Path(configured).expanduser() if configured else DEFAULT_CHECKOUT
+def _checkout(argument: str | None) -> Path | None:
+    return Path(argument).expanduser() if argument else None
 
 
 def _parse(argv: list[str] | None) -> argparse.Namespace:
@@ -51,7 +48,9 @@ def main(argv: list[str] | None = None) -> int:
         return _fail("--ops is not valid JSON")
     if not isinstance(ops, list):
         return _fail("--ops must be a JSON list")
-    sys.path.insert(0, str(_checkout(args.checkout)))
+    checkout = _checkout(args.checkout)
+    if checkout is not None:
+        sys.path.insert(0, str(checkout))
     sys.path.insert(0, str(PLUGIN_DIR))
     from session_tasks import board_api  # noqa: E402  # pyright: ignore[reportMissingImports]
 

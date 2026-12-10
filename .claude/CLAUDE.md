@@ -11,14 +11,14 @@ A Hermes Desktop plugin that gives each Hermes session a task board in a Desktop
 ### Constraints
 
 - **Tech stack**: uv for the dev environment, ruff, pyright, pytest - house Python tooling.
-- **Runtime**: the Desktop SSH gateways on devpc run Python 3.14.9 (verified 2026-10-30, `~/.hermes/tools/python-3.14.9+20261021-linux-x64`); the `~/.hermes/hermes-agent/venv` is Python 3.11.16. Plugin code must run and be tested on both 3.11 and 3.14, and import only the standard library plus fastapi and pydantic.
+- **Runtime**: Hermes v0.23.2 on devpc runs one Python for the gateway and the Desktop backends: 3.14.9 from `~/.hermes/tools/python-3.14.9+20261021-linux-x64` (verified 2026-11-26). The checkout has no venv; the packages sit in a dependency generation under `~/.hermes/installs/`. The tests find the Python, the checkout and the packages with `hermes --print-runtime-command` (`scripts/hermes_runtime.py`). Plugin code must run and be tested on both 3.11 and 3.14, and import only the standard library plus fastapi and pydantic.
 - **Desktop**: plain ESM, no build step, SDK imports only - Hermes Desktop loads one plain file.
 - **Structure**: small modules with one responsibility each, structure planned first - house coding rule.
 - **Secrets**: none needed; if one is ever needed it comes from Infisical - house rule.
 - **Docs**: plain language, no em dash or en dash anywhere, spaced hyphen instead - house rule.
 - **Commit identity**: Theo Deyle <theo.deyle@donmor.ca>.
-- **Repo**: GSD project in this repo. The public repo `theo-deyle/hermes-session-tasks` (remote `public`, MIT) is the install source for every Hermes host and every Desktop. The org repo `Don-Mor-Software-Group/hermes-session-tasks` (remote `origin`, private) stays as it is.
-- **Deploy**: devpc keeps the symlink of the package dir into `~/.hermes/plugins/` as the dev mode. Every other host runs `hermes plugins install theo-deyle/hermes-session-tasks#plugin --enable`. Then restart the gateway. Announce the gateway restart before it happens: it drops live Desktop connections.
+- **Repo**: GSD project in this repo. The public repo `theo-deyle/hermes-session-tasks` (remote `public`, MIT) is the install source for every Hermes host and every Desktop. The org repo `Don-Mor-Software-Group/hermes-session-tasks` (remote `origin`, private) takes changes only through a pull request.
+- **Deploy**: every host, devpc too, holds an installed copy from the public repo (`hermes plugins install theo-deyle/hermes-session-tasks#plugin --enable`). An update is: push to `public`, then `hermes plugins update hermes-session-tasks` on each machine that has its own Hermes. Desktop copies the pane from the Hermes on its own machine. A pane-only change needs no gateway restart. Announce a gateway restart before it happens: it drops live Desktop connections.
 - **Boundary**: never read, write, wrap or replace `todo_list`.
 
 <!-- GSD:project-end -->
@@ -31,21 +31,21 @@ A Hermes Desktop plugin that gives each Hermes session a task board in a Desktop
 
 | # | Question | Answer |
 |---|----------|--------|
-| 1 | Gateway Python and venv packages | Python 3.11.16. fastapi 0.133.1, pydantic 2.13.4 (core 2.46.4), starlette 1.3.1, httpx 0.28.1, uvicorn 0.41.0, PyYAML 6.0.3. SQLAlchemy and aiosqlite are NOT installed. pytest and ruff are NOT installed. |
+| 1 | Hermes Python and packages (Hermes v0.23.2, 2026-11-26) | Python 3.14.9, the Hermes tool Python; no venv in the checkout. fastapi 0.133.1, pydantic 2.14.1 (core 2.50.1), starlette 1.9.0, httpx 0.28.1, uvicorn 0.54.0. No PyYAML: Hermes code uses `hermes_yaml`. SQLAlchemy and aiosqlite are NOT installed. pytest and ruff are NOT installed. |
 | 2 | Storage | Stdlib `sqlite3` through Hermes's own `plugins.plugin_storage.plugin_db("hermes-session-tasks")`. No JSON files. |
 | 3 | Desktop half | React 19.2.7. SDK UI kit has every component the pane needs. Test with `node --check` plus the VM smoke harness copied from hermes-memory-ui. No linter, no build. |
-| 4 | Dev tooling | uv project at the repo root, Python 3.11 managed build, dev group pins the gateway's fastapi, starlette, pydantic and httpx. pytest 9.1.1, ruff 0.15.10, pyright. The `pyproject.toml` stays OUTSIDE the symlinked package dir. |
+| 4 | Dev tooling | uv project at the repo root, Python 3.11 managed build, dev group pins the gateway's fastapi, starlette, pydantic and httpx. pytest 9.1.1, ruff 0.15.22, pyright. The `pyproject.toml` stays OUTSIDE the symlinked package dir. |
 | 5 | Markdown checklist | A hand-written stdlib line parser, about 60 lines, in the Python core only. The pane never parses markdown. |
 
 ## Verified facts from the local gateway
 
 | Fact | Evidence |
 |------|----------|
-| Gateway Python is 3.11.16 | `~/.hermes/hermes-agent/venv/bin/python --version`; `venv/pyvenv.cfg` has `version_info = 3.11` |
+| The Hermes Python is 3.14.9 | `hermes --print-runtime-command` item 0, 2026-11-26 |
 | Hermes accepts Python `>=3.11,<3.15` | `hermes-agent/pyproject.toml:15` |
-| Installed: fastapi 0.133.1, starlette 1.3.1, pydantic 2.13.4, httpx 0.28.1 | `venv/bin/python -m pip list` run 2026-10-30 |
-| Hermes pins its own dev tools: pytest 9.1.1, ruff 0.15.10, starlette 1.3.1 | `hermes-agent/pyproject.toml:540, 546, 543` |
-| The gateway Python links SQLite 3.53.1 | `venv/bin/python -c "import sqlite3; print(sqlite3.sqlite_version)"` |
+| Installed: fastapi 0.133.1, starlette 1.9.0, pydantic 2.14.1, httpx 0.28.1 | dist-info folders of the site-packages entry that `hermes --print-runtime-command --module site` lists, 2026-11-26 |
+| Hermes pins its own dev tools: pytest 9.1.1, ruff 0.15.22 | `hermes-agent/pyproject.toml` |
+| The Hermes Python links SQLite 3.53.1 | the tool Python, `import sqlite3; print(sqlite3.sqlite_version)` |
 | System `python3` links SQLite 3.40.1, which Hermes treats as WAL-reset vulnerable and downgrades to `journal_mode=DELETE` | Observed warning on 2026-10-30; `hermes_cli/sqlite_runtime.py:23` |
 | `get_hermes_home()` is `from hermes_constants import get_hermes_home`, returns a `Path`, honours a context-local override, then `HERMES_HOME`, then the platform default | `hermes_constants.py:188-195` |
 | `hermes_constants`, `hermes_state`, `hermes_cli.plugin_events`, `plugins.plugin_storage` are the documented public imports; other core modules are flagged as private | `hermes_cli/plugin_validate_private_imports.py:38` |
@@ -60,10 +60,10 @@ A Hermes Desktop plugin that gives each Hermes session a task board in a Desktop
 
 | Technology | Version | Purpose | Why Recommended |
 |------------|---------|---------|-----------------|
-| Python | 3.11 (gateway has 3.11.16; dev uses uv-managed 3.11.15) | Runtime for `__init__.py`, `plugin_api.py`, core package | The gateway runs 3.11. Code must not use 3.12+ syntax (no PEP 695 `type X = ...`, no f-string nesting tricks). Confidence HIGH. |
+| Python | 3.11 and 3.14 (Hermes runs 3.14.9; dev uses uv-managed 3.11.15 and 3.14.6) | Runtime for `__init__.py`, `plugin_api.py`, core package | Hermes accepts Python 3.11 to 3.14. Code must not use 3.12+ syntax (no PEP 695 `type X = ...`, no f-string nesting tricks). Confidence HIGH. |
 | Standard library only in core | n/a | Domain code: models, markdown parser, board store | `plugins-doc:651-701` says Hermes resolves plugin dependencies into its own venv. A plugin with zero dependencies avoids that step and any version clash. Confidence HIGH. |
 | fastapi | 0.133.1 (gateway-owned) | `APIRouter` in `dashboard/plugin_api.py`, exports `router` | Required contract: `sdk-doc:1792-1815`. The gateway ships it, so the plugin declares no dependency. HIGH. |
-| pydantic | 2.13.4 (gateway-owned) | Validate REST request bodies at the `plugin_api.py` boundary only | House rule "validate every external value at the boundary". Core stays on `@dataclass` so domain code imports no framework. HIGH. |
+| pydantic | 2.14.1 (Hermes-owned) | Validate REST request bodies at the `plugin_api.py` boundary only | House rule "validate every external value at the boundary". Core stays on `@dataclass` so domain code imports no framework. HIGH. |
 | `sqlite3` (stdlib) | SQLite 3.53.1 in the gateway | Board storage | See "Storage decision" below. HIGH. |
 | `plugins.plugin_storage.plugin_db` | Hermes v0.22.5 | Opens `<HERMES_HOME>/plugin-data/hermes-session-tasks/data.db` with WAL, foreign keys, 5000 ms busy timeout | `plugins/plugin_storage.py:27-47`. Verified in a clean 3.11 venv: returns `journal_mode=wal`, `foreign_keys=1`, `busy_timeout=5000`. HIGH. |
 | `hermes_cli.plugin_events.broadcast_plugin_event` | Hermes v0.22.5 | Push `board.updated` to every connected Desktop | `hermes_cli/plugin_events.py:50-86`. Wire name `plugin.hermes-session-tasks.board.updated`. Logs a warning and returns when no gateway is present, so it never raises in tests (`plugin_events.py:80-86`). HIGH. |
@@ -125,7 +125,7 @@ A Hermes Desktop plugin that gives each Hermes session a task board in a Desktop
 |------|---------|---------|-------|
 | uv | 0.11.26 on devpc | Environment and lock | `uv sync` with `python-preference = "only-managed"` gives Python 3.11.15 with SQLite 3.53.1, the same SQLite as the gateway. The system 3.11.2 has SQLite 3.40.1 and silently drops WAL. Verified 2026-10-30. |
 | pytest | 9.1.1 | Tests | Same pin as Hermes (`pyproject.toml:540`). `--import-mode=importlib` as in `~/.hermes/plugins/homeassistant/pytest.ini` and `agent-importers/pytest.ini`. |
-| ruff | 0.15.10 | Lint and format | Same pin as Hermes (`pyproject.toml:546`). `target-version = "py311"`. Select `E, F, I, UP, B, ASYNC, PLW1514`. |
+| ruff | 0.15.22 | Lint and format | Same pin as Hermes (`pyproject.toml:546`). `target-version = "py311"`. Select `E, F, I, UP, B, ASYNC, PLW1514`. |
 | pyright | 1.1.414 | Type check | Resolved by uv on 2026-10-30. `pythonVersion = "3.11"`. House gate is `ruff check`, `ruff format --check`, `pyright`, `pytest`. |
 | `hermes plugins validate <path>` | Hermes v0.22.5 | Plugin gate | Ran on a prototype of the nested layout: manifest, loadable, declared tools match, declared hooks match, built-in tool collisions, security scan, and "desktop surface - stays inside the plugin SDK surface" all passed. This is the pane import check. |
 | Node | 24.19.0 on devpc | `node --check`, VM smoke harness | CI in hermes-memory-ui uses Node 22. |
@@ -136,8 +136,8 @@ A Hermes Desktop plugin that gives each Hermes session a task board in a Desktop
 
 ### pyproject sketch (repo root)
 
-- The dev group pins the same fastapi, starlette, pydantic and httpx the gateway has. A `hermes`-marked test runs `~/.hermes/hermes-agent/venv/bin/python -c "import importlib.metadata ..."` and fails when the pins drift from the gateway. Nothing is installed into the gateway venv.
-- `@pytest.mark.hermes` tests put `HERMES_AGENT_REPO` (default `~/.hermes/hermes-agent`) on `sys.path`, the pattern in `~/.hermes/plugins/memory-wiki/conftest.py`. Verified: `plugins.plugin_storage.plugin_db` and `broadcast_plugin_event` import and run from a clean uv 3.11 venv this way.
+- The dev group pins the same fastapi, starlette, pydantic and httpx that the installed Hermes has. `scripts/check_pins.py` reads the installed versions from the dist-info folders that `scripts/hermes_runtime.py` finds, and fails when the pins drift. Nothing is installed into the Hermes environment.
+- `@pytest.mark.hermes` tests use the `installed_hermes` fixture. It finds the Hermes Python, checkout and packages with `hermes --print-runtime-command --module site`; `HERMES_BIN` names another launcher. The tests skip only when no launcher exists. Snippets run the Hermes Python with `-I`, the tree and the packages first on `sys.path`, and a temporary `HERMES_HOME`.
 - Default tests need no Hermes. The adapter takes a `sqlite3.Connection` factory, so `store` tests use `sqlite3.connect(":memory:")` or a `tmp_path` file. A GitHub CI run without hermes-agent still passes.
 - Two Hermes imports in the adapter carry `# pyright: ignore[reportMissingImports]`. Everything else is typed.
 - API tests build `FastAPI()`, `include_router(router, prefix="/api/plugins/hermes-session-tasks")`, and use `fastapi.testclient.TestClient` (needs httpx).
@@ -218,7 +218,7 @@ A Hermes Desktop plugin that gives each Hermes session a task board in a Desktop
 
 | Package | Compatible With | Notes |
 |---------|-----------------|-------|
-| fastapi 0.133.1 | starlette 1.3.1, pydantic 2.13.4 | Gateway set. The dev group repeats it exactly. |
+| fastapi 0.133.1 | starlette 1.9.0, pydantic 2.14.1 | Hermes set. The dev group repeats it exactly. |
 | `TestClient` | httpx 0.28.1 | httpx is required by Starlette's test client. |
 | Python 3.11.15 (uv managed) | SQLite 3.53.1 | Equals the gateway's SQLite. System 3.11.2 has SQLite 3.40.1, which disables WAL. |
 | React 19.2.7 | `react/jsx-runtime` `jsx(type, props, key)` | Verified in hermes-memory-ui. |
