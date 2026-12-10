@@ -2,13 +2,12 @@
 gsd_state_version: "1.0"
 milestone: v1.1
 current_phase: 9
-current_phase_name: Item states
 status: planning
 stopped_at: Phase 08 complete, ready to plan Phase 9
-last_updated: "2026-11-27T04:52:17.834Z"
+last_updated: "2026-12-10T17:19:39.633Z"
 last_activity: 2026-11-26
 last_activity_desc: Phase 08 complete, transitioned to Phase 9
-state_head: 5d006dbb199e84fef9e070772e4c2370e07c0042
+state_head: f3b4a87c979858bde83a4728c8fe8ecb8aa42aa8
 progress:
   total_phases: 3
   completed_phases: 1
@@ -16,6 +15,7 @@ progress:
   completed_plans: 6
   percent: 33
 milestone_name: Task states and shared tasks
+current_phase_name: Item states
 ---
 
 # Project State
@@ -32,7 +32,7 @@ See: .planning/PROJECT.md (updated 2026-11-26)
 Phase: 9 - Item states
 Plan: Not started
 Status: Ready to plan
-Last activity: 2026-11-26 - Phase 08 complete, transitioned to Phase 9
+Last activity: 2026-12-10 - Completed quick task 261210-gud: Dock the session tasks pane under the Desktop Overview pane
 
 
 ## Performance Metrics
@@ -241,6 +241,7 @@ Recent decisions affecting current work:
 
 | # | Description | Date | Commit | Directory |
 |---|-------------|------|--------|-----------|
+| 261210-gud | Dock the session tasks pane under the Desktop Overview pane | 2026-12-10 | f3b4a87 | [261210-gud-dock-the-session-tasks-pane-under-the-de](./quick/261210-gud-dock-the-session-tasks-pane-under-the-de/) |
 
 ## Deferred Items
 
