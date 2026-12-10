@@ -1358,8 +1358,8 @@ export default {
       id: PANE_KEY,
       area: 'panes',
       title: 'Session tasks',
-      // maxWidth keeps the zone from taking the row's leftover space when every track in the row is fixed.
-      data: { placement: 'right', dock: { pane: 'workspace', pos: 'right' }, width: '320px', minWidth: '240px', maxWidth: '40rem' },
+      // Docks under the Overview pane at each boot (height keeps it off half the column); placement, width, minWidth and maxWidth apply without the Overview, and maxWidth keeps the zone off the row's leftover space.
+      data: { placement: 'right', dock: { pane: 'portal-overview', pos: 'bottom', enforce: true }, width: '320px', minWidth: '240px', maxWidth: '40rem', height: '360px' },
       render: () => jsx(Pane, { ctx })
     })
     ctx.register({

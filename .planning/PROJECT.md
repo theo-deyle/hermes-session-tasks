@@ -97,7 +97,7 @@ Package layout:
 - Plain ESM, no build, no JSX syntax: use `jsx()`/`jsxs()` from `react/jsx-runtime`. Import only `@hermes/plugin-sdk`, `react`, `react/jsx-runtime`. Verify every SDK name against the SDK doc before use.
 - Use SDK UI components (`Checkbox`, `Input`, `Button`, `ScrollArea`, `EmptyState`, `Select*`, `DropdownMenu*`, `ContextMenu*`) and theme vars (`var(--ui-*)`), never hardcoded colours. Dark theme only matters.
 - Follow the focused chat with `host.state.focusedStoredSessionId` (durable id). Use `ctx.rest` for reads and writes. Use `host.onEvent` for the broadcast event and a React Query `useQuery` polling fallback. `ctx.socket` is a no-op on OAuth remotes, so do not depend on it.
-- Default pane position: the right side, stacked with the other right-side panes (`placement: 'right'`). Theo can drag it later.
+- Default pane position: a split at the bottom of the Desktop Overview pane (`portal-overview`), re-homed at each Desktop boot. A drag holds until the next boot. Without the Overview, the pane falls back to the right side.
 
 **Pieces to build.**
 
@@ -127,7 +127,7 @@ Package layout:
 |----------|-----------|---------|
 | Separate from the built-in `todo_list` tool | The board holds both Theo's reminders and the agent's own steps; `todo_list` is simply not used | - Pending |
 | One board per session, session picker, cross-session read and copy tools; no global board in v1 | Keeps v1 small; global board parked as backlog | - Pending |
-| Default pane position right, stacked with other right-side panes | Matches the other right-side panes; Theo can drag it later | - Pending |
+| Default pane position: split at the bottom of the Desktop Overview pane, re-homed at each boot | Owner choice 2026-12-10; the Overview has no plugin section slot | ✓ Quick 261210-gud |
 | Markdown checklist is the text format for import, export and agent view | Readable by agent and human, round-trips cleanly | ✓ Phase 1: hand-written parser, 500 random boards round trip with no loss |
 | Plugin-owned storage under `$HERMES_HOME`, never `state.db` | Keeps Hermes core data untouched | ✓ Phase 1: SQLite through `plugin_db`, contract test proves `state.db` bytes unchanged |
 | Agent asks before an ambiguous board change | Theo's list; a wrong guess costs trust | - Pending |
