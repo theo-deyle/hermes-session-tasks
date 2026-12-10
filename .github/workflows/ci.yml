@@ -9,8 +9,9 @@ permissions:
 
 jobs:
   check:
-    runs-on: ubuntu-latest
-    timeout-minutes: 25
+    # CI job: runs on the self-hosted donmor-ci runner; the org variable falls back to a hosted runner on failover.
+    runs-on: ${{ vars.CI_RUNNER || 'ubuntu-latest' }}
+    timeout-minutes: ${{ vars.CI_RUNNER == 'donmor-ci' && 40 || 25 }}
     env:
       # No hermes launcher on the runner: the hermes-marked tests and the Hermes pin checks skip.
       HERMES_BIN: /nonexistent/hermes
